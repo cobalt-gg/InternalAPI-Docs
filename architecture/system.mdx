@@ -1,0 +1,39 @@
+---
+title: "System architecture"
+description: "How requests, dependencies, and process lifecycle fit together."
+---
+
+## Topology
+
+```mermaid
+graph LR
+  Client[Clients and staff tools] --> HTTP[Chi HTTP router]
+  HTTP --> Auth[Authentication and authorization]
+  Auth --> Domains[Domain services]
+  Domains --> DB[(PostgreSQL)]
+  Domains --> Objects[Cloudflare R2 / CDN]
+  Domains --> Providers[Identity, metadata and external services]
+  Domains --> Jobs[River jobs in PostgreSQL]
+  Jobs --> Workers[In-process workers]
+  Workers --> DB
+  Workers --> Objects
+  Workers --> Providers
+  Client --> WS[WebSocket hub]
+  WS --> Domains
+```
+
+The runtime uses Chi, pgx, PostgreSQL, River, coder/websocket, and structured `slog` logging. There is no Redis or Kafka. PostgreSQL is the durable application store and job queue. R2 is optional object storage. External integrations are attached when configured.
+
+## Startup and shutdown
+
+`cmd/server` loads and validates configuration. `app.New` opens and pings the connection pool, applies application migrations and River migrations, configures token verification and storage, registers workers, constructs services, seeds flair data, and builds the router. Startup fails if a required step fails. `Run` starts enabled workers and presence loops, sets readiness and serves HTTP. On shutdown readiness is cleared first, background work is cancelled, sockets and HTTP requests drain within the shutdown budget, workers stop, and the pool closes.
+
+## Request path
+
+The router assigns a request ID, recovers panics, resolves the client IP, logs access, applies CORS, concurrency limits and timeouts, then dispatches to a route with an explicit authentication policy. Selected routes add rate limits, host checks, or staff permission checks. Health probes and WebSocket upgrades are exempt from the general request concurrency limit and timeout. `X-Request-ID` connects responses to logs.
+
+`/livez` answers process liveness; `/readyz` requires the app to be ready and the database ping to succeed. `/health` is host-restricted. See [operations](/operations/runbook).
+
+## Scaling constraint
+
+WebSocket connections, live presence, and their delivery are process-local. There is no shared pub/sub. Multiple API replicas do not automatically share realtime events or presence; do not assume the realtime service scales horizontally just because PostgreSQL and River are shared. Plan cross-instance delivery before changing the single-instance assumption.

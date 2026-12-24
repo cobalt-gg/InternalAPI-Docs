@@ -1,0 +1,24 @@
+---
+title: "Data, storage, and background jobs"
+description: "Persistence, migrations, durable work, and service lifecycle."
+---
+
+## PostgreSQL
+
+PostgreSQL is the source of durable application data. The server uses a bounded pgx pool with statement timeouts. Domain queries use typed sqlc-generated code where available and the `dbx` wrapper elsewhere. Application migrations are embedded SQL run by Goose on startup; River runs its own migrations independently.
+
+A database from the pre-rewrite server is adopted only when its old ledger contains the final expected migration. A partial legacy ledger stops startup rather than guessing. Back up and verify a database before upgrading; application startup applies pending migrations automatically.
+
+The schema includes users and sessions, catalog and knowledge entities, social relationships and sessions, cloud saves, email, releases, and staff audit records. [Schema inventory](/reference/schema) lists the tables created by the checked-in migrations. Storage objects are separate from database rows; a database backup alone does not back up R2.
+
+## Object storage
+
+When R2 is configured, services use an S3-compatible store for assets including profile media, artwork, saves, and release files. The CDN base URL is used for public object links. Releases may use a separate bucket and base URL, which must be configured together. Deletion work can be queued for retry via River. An unconfigured store leaves storage-dependent operations unavailable.
+
+## River jobs
+
+River stores job state in PostgreSQL. A client exists even when a node is not running workers, so handlers can enqueue work; `COBALT_WORKERS` controls execution. The default, provider, cleanup and email queues have separate concurrency limits; email has one worker. Default job timeout is two minutes, with longer limits where workers declare them. Completed jobs are retained seven days and discarded jobs thirty days.
+
+Periodic work includes account deletion and approval cleanup, email scheduling, knowledge maintenance, catalog indexing, artwork and Steam discovery, discovery and price refresh, social cleanup, release maintenance and automatic flairs. Intervals vary: artwork and indexer defaults are 5 and 15 seconds; discovery and prices default to six hours; other tasks run every 30 seconds, five minutes, or hourly. Single-flight jobs avoid accumulating duplicate active work. Staff can inspect and retry jobs and enqueue the supported maintenance jobs through the admin API.
+
+Presence sweeping is a separate in-memory loop, not a durable River job. Disabling workers stops job execution, not the HTTP server or all background activity.

@@ -1,0 +1,18 @@
+---
+title: "API contract"
+description: "How to use and maintain the generated backend API reference."
+---
+
+The API reference is generated from a snapshot of the backend's `api/openapi.yaml`, itself generated from the router and `api/overlays.yaml`. It lists methods, paths, authentication policy and errors. The backend's OpenAPI drift test checks it against the router.
+
+The contract is incomplete for request and response bodies: only operations covered by overlays have detailed typed schemas. An empty or generic body in the reference does not mean the endpoint accepts or returns no data. Consult the backend integration guide and handler tests until the missing schemas are added. The reference is a snapshot and does not update itself when the backend changes.
+
+## Errors and compatibility
+
+Errors use `error`, `code`, `message`, `requestId`, and `retryable`. A rate-limited response can include `Retry-After`. Clients should use the retry signal and surface the request ID when reporting a failure. Authentication and authorization failures are distinct: 401 generally needs a new session; 403 can indicate a suspended account or insufficient permissions.
+
+The old public `/v1/*` API, `/plugins/*`, Firebase and TessalDB integrations were removed in the rewrite. Legacy `/admin/*` remains, but the preferred staff surface is `/api/v1/admin`. Legacy direct-message writes return 410. The conditional console presence routes depend on configuration and may differ from a particular deployment.
+
+## Keeping this site current
+
+After backend changes, regenerate and test the backend contract using `go test ./internal/app -run OpenAPI -update`, review the resulting diff, copy `api/openapi.yaml` into this repository, and update the affected guides and snapshot commit. Run the backend tests and the Mintlify checks listed in this repository's README. Never copy environment files or credentials.

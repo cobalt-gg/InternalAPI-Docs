@@ -1,0 +1,32 @@
+---
+title: "Product domains"
+description: "The responsibilities, data flow, and integrations behind backend features."
+---
+
+## Accounts and identity
+
+`accounts` owns profiles, sessions, linking, handoffs, approvals, flairs, invitations, library reports and account deletion. `identity` communicates with Supabase Auth; `auth` verifies requests. Optional Steam, Twitch, Discord, itch and Microsoft/Minecraft integrations have distinct linking flows and credentials. Email notifications are delivered through the email service and River when configured.
+
+## Catalog, knowledge, and discovery
+
+`catalog` resolves and indexes games, stores game details, manages artwork and provider jobs. For lookups, a supplied numeric Steam app ID is the strongest match; the name is fallback information. Ambiguous catalog matches can be reviewed by staff. Metadata adapters integrate IGDB, Steam, SteamGridDB, Wikidata and IsThereAnyDeal as configured. Artwork processing uses `cwebp` in the container image.
+
+`knowledge` stores entities, identifiers, facts, relationships, observations, provenance and quality/conflict information. Its HTTP surface exposes game sections, graph/path queries and research; administrative routes manage synchronization and quality. `discovery` builds featured, trending, new release, sale, collection, search and personalized views using catalog and provider data. Prices refresh in a transaction after upstream pages have been fetched.
+
+## Social and realtime
+
+`social` handles friends, presence, invitations, squads, game sessions, connected services and chat relay. PostgreSQL persists durable relationships and records; the `realtime` hub maintains live connections in memory. A user can have up to eight sockets; each has a bounded 64-event queue. Slow consumers can be disconnected for ordinary events; chat relay reports unavailable instead of disconnecting them. WebSocket origin checks use the configured allowed origins. The Discord gateway is optional.
+
+Legacy direct-message write endpoints return 410; history and sync remain readable. New chat uses the relay and group routes. This hub does not provide cross-instance fanout; see [system architecture](/architecture/system).
+
+## Personal data and content
+
+`playtime` handles sync and totals. `saves` handles save metadata and object uploads/downloads, plus per-game settings. `preferences` owns telemetry preferences, year-review snapshots and account cloud settings. `blogs` stores posts and revisions. Public feature requests and platform interest are handled by staff workflows; campaign emails require staff action rather than an automatic schedule.
+
+## Releases and delivery
+
+`releases` manages drafts, files, multipart upload state, publication, withdrawal, public download selection, and update feeds. Staff upload parts in order, complete the upload to verify and attach it, and publish the release. Published files cannot be replaced. The public release endpoints select downloads by target and channel. If a separate release bucket and URL are configured, publish/withdraw also updates the launcher feed. This documents backend delivery only; it does not describe launcher internals.
+
+## Email
+
+The email service renders checked-in templates, tracks preferences and notifications, and uses Resend when configured. The queue separates email sending from request handling. Unsubscribe routes and signed links manage preferences. Some notices are event-driven; staff campaigns, request responses and check-in messages have explicit controls and are not scheduled campaigns.

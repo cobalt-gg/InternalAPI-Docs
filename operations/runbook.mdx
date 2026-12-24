@@ -1,0 +1,43 @@
+---
+title: "Run and troubleshoot"
+description: "Local development, readiness, failure modes, and verification."
+---
+
+## Local startup
+
+You need Docker and Compose, a PostgreSQL connection, and either a Supabase URL or JWT secret for token verification. Full identity operations and optional integrations require their own provider configuration. Copy the backend `.env.example` to `.env`, supply the needed values locally, then run from the backend repository:
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Compose starts PostgreSQL 17 and the API on port 8080. Its API container receives a database URL pointing at the Compose database. The image includes `cwebp` for artwork and runs as a non-root user. To validate configuration without starting the server:
+
+```bash
+go run ./cmd/server -check-config
+```
+
+Run backend tests against a disposable PostgreSQL database by setting `TEST_DATABASE_URL` and running `go test ./...`. Never point test configuration at production.
+
+## Health and logs
+
+- `GET /livez`: process liveness, without a database check.
+- `GET /readyz`: readiness plus a database ping, returning 503 when either fails. Use this for traffic routing.
+- `GET /health`: host-restricted application health endpoint.
+- Capture `X-Request-ID` from an error and locate the corresponding structured log entry. Do not include bearer tokens in reports.
+
+## Common failures
+
+| Symptom | Check |
+| --- | --- |
+| Startup rejects configuration | Run `-check-config`; check `DATABASE_URL`, token verification settings, required paired settings and valid intervals. |
+| Migration refuses old database | Check the pre-rewrite migration ledger; a partial ledger must reach the final old checkpoint before adoption. Do not manually mark a partial schema complete. |
+| Readiness returns 503 | Check process lifecycle and PostgreSQL connectivity; `/livez` alone does not prove database readiness. |
+| 401 or revoked session | Check token validity, local user row and session revocation; refresh or sign in again when appropriate. |
+| 403 on staff operation | Check suspension, effective role and permission; destructive versioned calls also need a reason. |
+| Jobs accumulate | Check `COBALT_WORKERS`, worker logs, queue state and provider availability. A node can enqueue while workers are disabled. |
+| Missing images or files | Check R2 credentials, bucket, CDN URL, `cwebp` for artwork, and provider availability. |
+| Realtime events missing between replicas | The hub and presence are process-local; inspect routing and instance topology. |
+
+See [configuration](/reference/configuration) for setting names and defaults. The sample configuration is not a production deployment recipe.

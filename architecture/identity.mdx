@@ -1,0 +1,32 @@
+---
+title: "Identity and authorization"
+description: "How identity, sessions, roles, and audit controls work."
+---
+
+## Identity boundary
+
+Supabase Auth (GoTrue) is the identity provider. The backend wraps identity operations for sign-in, sign-up, refresh, account changes, OAuth, passkeys, and handoffs. It verifies access tokens locally using the provider's JWKS and/or the configured legacy JWT secret. Verification checks the signature, expiration, authenticated audience and, when configured, issuer. A user request also checks the local `users` row, suspension and the token's revoked session record in PostgreSQL. A valid JWT alone is therefore insufficient when the account is absent, suspended or the session was revoked.
+
+A client normally sends `Authorization: Bearer <token>`. The WebSocket endpoint also accepts a `token` query parameter. Avoid logging URLs containing tokens. Session records store a token fingerprint rather than the token itself. Refresh is handled by `POST /auth/refresh`; a suspended account returns 403.
+
+## Route policies
+
+| Policy | Meaning |
+| --- | --- |
+| Public | No user authentication required. |
+| Optional user | Anonymous access is allowed; a supplied token must be valid. |
+| User | Valid user token and active local account required. |
+| Admin | Legacy administrator flag or bootstrap administrator required. |
+| Bypass | Configured bypass key required; used for selected service operations. |
+
+## Staff authorization
+
+The preferred staff API is `/api/v1/admin`. Its guard resolves owner, admin, operator, support, or viewer and enforces granular permissions on the server. Owners have all permissions; admins have all except role management. Operators handle catalog and operations; support handles accounts and support workflows; viewers have read permissions except audit. `GET /api/v1/admin/me` reports the caller's effective permissions.
+
+Versioned destructive operations require a reason of at least eight characters through `X-Admin-Reason` or `reason`. Mutations, denials, and audit reads are logged with safe summaries. Audit insertion is not transactional with the action: an audit failure is logged but does not roll the action back. Catalog purge additionally requires an explicit confirmation. Step-up reauthentication is not implemented.
+
+The legacy `/admin` namespace remains for existing clients and uses the older all-or-nothing administrator check; it does not provide the versioned guard's granular enforcement or audit behavior. Granting an owner or admin role sets the legacy admin flag; narrower roles do not.
+
+## Account lifecycle
+
+Accounts own profiles, provider links, sessions, consents, library reports and deletion state. Deletion uses a configured grace period and a periodic purge. OAuth, browser-to-app handoff, QR and mobile approvals are separate routes; do not treat a browser callback as an access token. The historical waitlist is closed: status is approved for new use, while staff can process previously waiting accounts.

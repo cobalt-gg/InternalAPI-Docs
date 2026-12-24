@@ -1,55 +1,16 @@
-# Mintlify Starter Kit
+# Cobalt backend documentation
 
-Use the starter kit to get your docs deployed and ready to customize.
+Mintlify documentation for the Cobalt backend. The architecture guides and `openapi.yaml` are a snapshot of backend commit `0c9fa9102b980e4df68ce8486082e8a7e1e692b1`. This repository is public: never commit credentials or private user data.
 
-Click the green **Use this template** button at the top of this repo to copy the Mintlify starter kit. The starter kit contains examples with
+## Update
 
-- Guide pages
-- Navigation
-- Customizations
-- API reference pages
-- Use of popular components
+After a backend change, review the relevant guides, regenerate the backend OpenAPI contract with `go test ./internal/app -run OpenAPI -update`, copy `api/openapi.yaml` here, and update the snapshot commit in the introduction and this file. The generated contract does not yet describe every request or response body.
 
-**[Follow the full quickstart guide](https://starter.mintlify.com/quickstart)**
-
-## AI-assisted writing
-
-Set up your AI coding tool to work with Mintlify:
+## Validate
 
 ```bash
-npx skills add https://mintlify.com/docs
+npx mint@latest validate
+npx mint@latest broken-links
 ```
 
-This command installs Mintlify's documentation skill for your configured AI tools like Claude Code, Cursor, Windsurf, and others. The skill includes component reference, writing standards, and workflow guidance.
-
-See the guides for [Claude Code](https://www.mintlify.com/docs/guides/claude-code), [Codex](https://www.mintlify.com/docs/guides/codex), [Cursor](https://www.mintlify.com/docs/guides/cursor), and [Devin Desktop](https://www.mintlify.com/docs/guides/devin-desktop) for tool-specific setup.
-
-## Development
-
-Install the [Mintlify CLI](https://www.npmjs.com/package/mint) to preview your documentation changes locally. To install, use the following command:
-
-```
-npm i -g mint
-```
-
-Run the following command at the root of your documentation, where your `docs.json` is located:
-
-```
-mint dev
-```
-
-View your local preview at `http://localhost:3000`.
-
-## Publishing changes
-
-Install our GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app) to propagate changes from your repo to your deployment. Changes are deployed to production automatically after pushing to the default branch.
-
-## Need help?
-
-### Troubleshooting
-
-- If your dev environment isn't running: Run `mint update` to ensure you have the most recent version of the CLI.
-- If a page loads as a 404: Make sure you are running in a folder with a valid `docs.json`.
-
-### Resources
-- [Mintlify documentation](https://mintlify.com/docs)
+For local authoring, run `npx mint@latest dev`. A connected Mintlify site deploys when its configured Git branch is pushed; a Git push alone does not prove a site is connected or deployed.
