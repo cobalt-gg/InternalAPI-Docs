@@ -1,0 +1,121 @@
+---
+title: "Admin operations API"
+description: "Staff catalog, content, jobs, communications, and operational endpoints."
+---
+
+This guide supplements [Admin and release API](/reference/admin-api). Paths are relative to `/api/v1/admin`; identifiers in braces are placeholders. Send `Authorization: Bearer <token>`. Versioned routes enforce the named permission, return `401` without authentication and `403` without permission, and audit mutations and denials. Destructive operations require `X-Admin-Reason` or the `reason` query parameter: at least eight trimmed characters. The header takes precedence. Invalid input generally returns `400`, missing records `404`, and state conflicts `409`. Error objects include `error`, `code`, `message`, `retryable`, and sometimes `requestId`. Backend or provider failures can produce other statuses.
+
+Legacy `/admin` routes use the older administrator check and do not enforce the versioned guard or its reason requirement. The route inventory in the companion guide maps the central admin routes to legacy paths. Blog, knowledge, invites and telemetry also have legacy routes with the same suffixes shown below. Account and release operations are covered in the companion guide.
+
+## Catalog and discovery
+
+These routes require `catalog.read` for reads and `catalog.write` for changes, except the collection purge, which requires `catalog.purge` and a reason. List pagination defaults to 50 and permits up to 200.
+
+| Endpoint | Request and response |
+| --- | --- |
+| `GET /games` | Optional name search `q`, `limit`, `offset`; `200` with `games`, `total`, `limit`, `offset`. |
+| `GET /games/{id}` | `200` with the catalog game; missing game returns `404`. |
+| `POST /games/index` | JSON `{"name":"Celeste"}`; `200` for an existing match, `201` for a newly indexed game, `404` when no exact match is found. |
+| `PATCH /games/{id}` | Partial JSON with `gameName`, `slug`, `releaseYear`, `publisher`, `developer`, `description`, `platforms`, `genres`, `rating`, or `price`; `200` updated game. Unknown fields or invalid values return `400`; rating is 0–100 and price nonnegative. Corrected nonempty fields are retained on refresh. |
+| `POST /games/{id}/refresh` | Refresh from providers; `200` updated game or `404` when no further match is known. |
+| `GET /games/{id}/metadata` | `200` metadata object. |
+| `PATCH /games/{id}/metadata` | Nonempty JSON metadata patch; `200` updated metadata. The full field schema is not enumerated here; consult `catalog.UpdateDetails` before integrating. |
+| `DELETE /games/{id}` | Requires a reason; `200` success or `404`. |
+| `DELETE /games?confirm=DELETE%20ALL%20GAMES` | Requires a reason; `200` with `deleted` and `autoIndex`. Missing exact confirmation returns `400`. Referencing records cascade, including featured entries and artwork indexes; rendered files remain in storage. The catalog can refill if automatic indexing remains enabled. |
+| `GET /catalog/coverage` | `200` coverage summary; the detailed response schema is not enumerated here. |
+| `GET /featured` | `200` with `count` and `entries`, at most 1,000. |
+| `POST /featured` | JSON requires `gameId` and `section`; optional `priority`, `badge`, `blurb`, `expiresAt`. `201` with `id` and `ok`. |
+| `PATCH /featured/{id}` | Update supported placement fields; `200` with `ok`. |
+| `DELETE /featured/{id}` | `200` with `ok`; missing entry returns `404`. This central route is not marked destructive. |
+| `GET /providers` | `200` with `providers`, each reporting `name`, `configured`, `usedToday`, and `dailyBudget`. |
+| `GET /indexers` | `200` with `indexers`; the current indexer is `catalog`. |
+| `POST /indexers/catalog/{action}` | `pause`, `resume`, or `reconcile`; `200` indexer list. Reconcile queues catalog discovery and can return `503` if jobs are unavailable. Unknown indexer returns `404`, invalid action `400`. |
+
+`GET /catalog/matches` accepts `status` (`open`, `matched`, `dismissed`), `limit`, and `offset`; it returns `200` with `matches`, `total`, `limit`, and `offset`. Settle a match with `POST /catalog/matches/{id}` and either `{"igdbId":123}` or `{"dismiss":true}`. A match returns the catalog game on `200`; dismissal returns a success object. Invalid input returns `400` and a missing match `404`.
+
+```bash
+curl "$BASE_URL/api/v1/admin/games/g1" -X PATCH \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"developer":"Example Studio","rating":90}'
+```
+
+## Artwork
+
+`GET /artwork` requires `catalog.read`; it accepts `status` and `limit` (default 200, maximum 1,000) and returns `200` with `summary` counts and `entries`. Although pagination is parsed, the handler does not apply offset. `POST /artwork/{id}/retry` requires `artwork.write`, resets the queue entry for a game to pending, and returns `200` success or `404` if no entry exists.
+
+`PUT /games/{id}/art/{type}` requires `artwork.write` and takes raw image bytes, not multipart JSON. Types are `portrait`, `landscape`, `hero`, `logo`, and `icon`. It stores the original and four WebP renditions and returns `200` success. Invalid type returns `400`, over 16 MiB `413`, non-image data `415`, and unconfigured storage `503`. `DELETE` on the same path requires a reason and removes the original and renditions; it returns `200` success.
+
+```bash
+curl "$BASE_URL/api/v1/admin/games/g1/art/portrait" -X PUT \
+  -H "Authorization: Bearer $TOKEN" --data-binary @portrait.png
+```
+
+## Flairs
+
+Reads require `flairs.read`; changes require `flairs.write`. `GET /flairs` returns `200` with `flairs`, `maxPerProfile`, `displays`, and `autoRules`. Each definition includes a holder count. `POST /flairs` creates a definition, for example `{"id":"tester","label":"Tester","display":"text","notify":false}`, and returns `201` with `flair` and, for an automatic rule, `applied`. Duplicate IDs return `409`; `grant`, `revoke`, and `auto` are reserved. `PATCH /flairs/{id}` returns `200` with `flair` and can apply an updated automatic rule immediately. The complete definition and rule validation schema is in the flair implementation and is not enumerated here.
+
+`POST /flairs/grant` and `/flairs/revoke` accept `flairs` plus either `uids` (up to 5,000) or `everyone: true` for non-banned users. Grant optionally accepts `notify` (default true) and returns `200` with `people`, `changed`, `added`, `full`, and `emailed`. Revoke requires a reason and returns `people` and `changed`. `POST /flairs/auto` runs automatic grants and returns the grant summary. `GET /flairs/{id}/holders` returns `users` (at most 500) and the full `total`. `DELETE /flairs/{id}` requires a reason and returns `success` and `removedFrom`; protected definitions cannot be deleted. `POST /accounts/{uid}/flairs` sets that person's flair list exactly and returns the profile.
+
+## Waitlist and requests
+
+`GET /waitlist` requires `waitlist.read`; it accepts `status` (`pending`, the default, `approved`, or `all`), `q`, `limit`, and `offset`. It returns `200` with `entries`, `total`, `limit`, `offset`, `status`, `summary`, and `emailConfigured`. Only people who were waiting when the waitlist closed or were approved are listed. `POST /waitlist/{uid}/approve` requires `waitlist.write`, sends an approval email, records approval, and returns the entry on `200`. It can return `409` for an existing approval or missing address, `501` if the identity provider cannot administer email, and `503` if mail is not configured. `DELETE /waitlist/{uid}` requires `waitlist.write` and a reason; it removes a pending entry without emailing or deleting the account and returns `200` with `removed`, or `404` if not waiting.
+
+`GET /requests` requires `requests.read`; optional `status` (`open`, `built`, `closed`), `q`, `limit`, and `offset` filter results. The `200` response contains `requests`, `total`, `limit`, `offset`, and `emailConfigured`. Changes require `requests.write`:
+
+| Endpoint | Request and response |
+| --- | --- |
+| `POST /requests/built` | JSON `ids` (1–200), `title`, and `summary`; `200` with `built` and `emails`. Returns `404` if the selected requests are no longer open. |
+| `POST /requests/{id}/close` | `200` with the closed request; `404` if no longer open. |
+| `DELETE /requests/{id}` | Requires a reason; `200` success, or `404` if missing. |
+
+## Email campaigns
+
+All campaign routes require `emails.send`. `GET /emails/campaigns` returns `200` with `campaigns`, `audience`, `year`, and `emailConfigured`. `POST /emails/campaigns` queues a campaign and returns `200` with `id` and `recipients`; `POST /emails/campaigns/test` sends a test to the caller. Both accept `template`: `release` with `version`, `title`, and `summary`; `platform` with `platform` (`macos` or `linux`); `year-review` with `year`; or `one-note`. Invalid content returns `400`. Already sent campaigns or an empty audience can return `409`. Delivery depends on configured email services and recipient preferences.
+
+```bash
+curl "$BASE_URL/api/v1/admin/emails/campaigns/test" -X POST \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"template":"release","version":"2026.5.0","title":"Clips","summary":"Share your clips."}'
+```
+
+## Configuration and operations
+
+`GET /configuration` requires `config.read` and returns `200` with `catalogAutoIndex`. `PATCH /configuration` requires `config.write` and a JSON boolean `catalogAutoIndex`; it returns the new value. This switch controls background catalog indexing, not client-driven indexing. An empty patch returns `400`.
+
+`GET /overview`, `/health`, `/metrics`, `/diagnostics`, `/realtime`, and `/storage` require `system.read`. Health returns `status`, `checks`, `databaseLatencyMs`, and `version`; realtime returns aggregate `users` and `connections`; storage returns `configured` and, when configured, `reachable` and `artAssets`. These endpoints return `200` on their normal response path; inspect their content for degraded checks. The remaining operational response schemas depend on backend state and are not enumerated here. `GET /telemetry` requires `telemetry.read` and returns the telemetry summary.
+
+`GET /jobs` requires `jobs.read`, accepts `state`, `kind`, `limit`, and `offset`, and returns `200` with `jobs`, `total`, `limit`, and `offset`. `GET /jobs/{id}` returns a job. `POST /jobs/{id}/retry` and `/cancel` require `jobs.write` and return the job; cancellation requires a reason. IDs are numeric. `POST /jobs/run/{name}` requires `jobs.write` and returns `202` with `queued`; allowed names are `catalog.discover`, `catalog.index`, `catalog.steam`, `catalog.art`, `discovery.refresh`, `discovery.prices`, `knowledge.maintain`, `email.schedule`, and `flairs.auto`. Unknown names return `404`; unavailable job service returns `503`.
+
+`GET /audit` requires `audit.read`; filter by `actor`, `action`, `target`, `outcome`, `since`, and `until`, plus `limit` and `offset`. Times are RFC 3339; `since` is inclusive and `until` exclusive. The `200` response has `entries`, `total`, `limit`, and `offset`; entries include actor, role, action, target, outcome, status, reason, summary, and request ID. `GET /activity` requires the same permission and returns the latest 20 audit entries in `entries`.
+
+## Knowledge administration
+
+Reads require `knowledge.read`; mutations require `knowledge.write`. The knowledge queue below is separate from `/jobs`.
+
+| Endpoint | Request and response |
+| --- | --- |
+| `PUT /games/{id}/knowledge` | Accepts a knowledge bundle including `summary`, `description`, `storyline`, `gameType`, `releaseStatus`, `businessModel`, `releasedOn`, and arrays such as `facts`, `relations`, `aliases`, `identifiers`, `media`, and `documents`; `200` with the resulting knowledge view. Invalid bundle data returns `400`. Nested schemas and merge behavior are not fully specified here; inspect `internal/knowledge/http.go` and its apply logic before integration. |
+| `POST /knowledge/sync` | JSON may include `gameId`, `provider`, `scope`, and `kind` (defaults to `sync_game`); `200` with `jobId` and `status: "queued"`. |
+| `POST /knowledge/backfill` | Queues catalog backfill; `200` with `jobId` and `status`. |
+| `GET /knowledge/jobs` | Optional `status`; `200` with `jobs`. |
+| `POST /knowledge/jobs/{id}/retry` | `200` with `status: "queued"`; missing job can return `404`. |
+| `POST /knowledge/jobs/{id}/cancel` | `200` with `status: "cancelled"`; failed cancellation returns `409`. |
+| `GET /knowledge/duplicates`, `/knowledge/conflicts`, `/knowledge/quality` | `200` with `duplicates`, `conflicts`, or `games` respectively, each limited to 100. |
+| `POST /knowledge/duplicates/{id}` | JSON `{"action":"confirm"}` or `{"action":"dismiss"}`; `200` with `status`. Confirm records a `same_as` relation and does not delete either game. Invalid action returns `400`, missing duplicate `404`. |
+| `POST /knowledge/resolve` | JSON can include `provider`, `externalId`, `title`, and `developer`; `200` with `gameId`, `confidence`, `ambiguous`, `reason`, and `linked`. |
+
+## Blog administration
+
+Blog reads require `blog.read`; changes require `blog.write`. `GET /blog/posts` accepts `status`, `q`, `limit`, and `offset`, and returns `200` with `posts`, `total`, `limit`, and `offset`. `GET /blog/posts/{id}` returns one post or `404`. `POST /blog/posts` creates a post and returns `201`; `PATCH /blog/posts/{id}` returns the updated post on `200`. Input fields include `title`, `slug`, `subtitle`, `excerpt`, `contentMarkdown`, `category`, `tags`, author and cover fields, `featured`, `showToc`, SEO fields, `status`, and `scheduledAt`. Titles and slugs are validated; duplicate slugs return `409`. Published and scheduled posts require content; scheduled posts require an RFC 3339 `scheduledAt`.
+
+`POST /blog/posts/{id}/publish` and `/unpublish` return `200` with the post. `POST /blog/posts/{id}/duplicate` returns `201` with the new post. `GET /blog/posts/{id}/revisions` returns `200` with `revisions`; `POST /blog/posts/{id}/revisions/{revision}/restore` returns `200` with the restored post, `400` for an invalid revision number, and `404` for a missing revision. `DELETE /blog/posts/{id}` requires a reason and returns `200` with `success`, or `404` if missing.
+
+```bash
+curl "$BASE_URL/api/v1/admin/blog/posts" -X POST \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"title":"Introducing clips","slug":"introducing-clips","contentMarkdown":"Share your favorite moments."}'
+```
+
+## Other staff routes and contract gaps
+
+Invite administration is mounted at `GET` and `POST /invites`, `POST /invites/{id}/resend`, and `DELETE /invites/{id}` with `invites.read` or `invites.write`; versioned deletion requires a reason. Creation accepts an `email`; invalid addresses return `400`. The complete invite response and resend conditions are not specified here. Launcher administration is also mounted separately; consult the launcher handlers and [Admin and release API](/reference/admin-api) before integrating it. This page does not claim exhaustive nested schemas or every provider-dependent failure; use the backend handlers and tests for those contracts.

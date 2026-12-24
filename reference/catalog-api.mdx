@@ -1,0 +1,90 @@
+﻿---
+title: "Catalog, discovery, and knowledge API"
+description: "Catalog lookup, discovery feeds, game knowledge, blog administration, GIF search, and public requests."
+---
+
+Paths below are relative to your backend base URL. Public routes need no token unless noted. Authenticated routes use `Authorization: Bearer <access token>`. Staff operations have legacy `/admin` routes for administrators and `/api/v1/admin` routes checked against staff permissions; versioned operations are audited, and versioned deletes require a reason. Data and provider availability vary by deployment. The examples use placeholder IDs and tokens.
+
+## Catalog
+
+For complete game lookup, indexing and bulk request shapes, see [Games, playtime, and cloud saves](/reference/games-and-data-api). `POST /games` takes `name` (or `gameName`) and optional numeric Steam app ID string `steamId`; it returns a game with 200 when found or 201 when newly indexed. `GET /games/{name}` resolves a known ID, slug, or lookup key and can index a missing name. Invalid input returns 400; a missing title or unavailable provider can return 404 or 503. `POST /games/bulk` resolves 1–100 combined names and IDs and returns `games`, `missing`, `matches`, and `count` with 200.
+
+`GET /games/list`, `GET /games/updates`, `GET /art/{gameId}/{type}`, and `POST /art/bulk` are also public catalog routes. `POST /games/sync/gamepass` and `POST /games/sync/gamepass/prefetch` require bypass authentication. Their complete parameter and response contracts are outside this page; consult the corresponding catalog handlers before integrating them.
+
+## Discovery
+
+| Endpoint | Input | Successful response |
+| --- | --- | --- |
+| `GET /featured` | Optional user token | 200 with `sections`; signed-in users can receive personalized sections. |
+| `GET /trending`, `/new-releases`, `/on-sale` | `limit`, `offset`; sale also accepts `minCut` from 0 to 100, default 20 | 200 with `games`, `count`, `total`, `offset`; sales also return `minCut`. Default limit 24, maximum 200. |
+| `GET /events` | Optional `status`: `upcoming`, `live`, or `ended` | 200 with `events` and `count`, up to 200. |
+| `GET /collections` | None | 200 with visible `collections` and `count`. |
+| `GET /collections/{slug}` | `limit`, `offset`, default 24, maximum 200 | 200 with `collection`, `games`, `count`, `offset`; missing collection returns 404. |
+| `GET /genre-spotlight` | None | 200 with `spotlight`, or null when none is active. |
+| `GET /search` | `q` up to 128 bytes; `limit`, `offset`, default 24, maximum 200 | 200 with `query`, `games`, `count`, `offset`; blank query returns no games. |
+| `GET /game/{identifier}` | Catalog identifier | 200 with a game, `metadata`, `collections`, and `_foundIn`; unknown games return 404. |
+| `GET /subscription/xbox-gamepass` | Optional `tier` | 200 with `games`, `count`, and `source`; at most 2,000 entries. |
+
+Invalid pagination, status, or sale filters return 400. Feeds are materialized and can be empty before refresh; prices and metadata reflect the latest available data.
+
+`POST /personalized` requires a user token and a JSON `games` array of 1–500 objects with `id` and nonnegative `playtime`. Optional `limit` defaults to 24 when absent, nonpositive, or greater than 100. The 200 response has `games`, `count`, and `topGenres`; invalid games or negative playtime return 400.
+
+```bash
+curl -X POST "$BASE_URL/personalized" \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"games":[{"id":"g1","playtime":3600}],"limit":10}'
+```
+
+## Game knowledge
+
+`GET /games/{id}/knowledge` resolves a game ID, slug, or knowledge alias. Optional `include` is a comma-separated set of sections such as `profile`, `facts`, `media`, `documents`, `relations`, `commercial`, `technical`, and `timeline`. The 200 object includes `gameId`, `name`, `slug`, and `coverageNote` plus requested data. A missing game returns 404. Missing knowledge is unknown, not evidence that a feature is absent.
+
+The following public GET paths return selected views for the same game: `/games/{id}/media`, `/content`, `/ai-disclosure`, `/legal`, `/capabilities`, `/technical`, `/commercial`, `/companies`, `/account-requirements`, `/monetization`, `/dependencies`, `/timeline`, and `/similar`. These suffixes follow `/games/{id}`. An absent AI disclosure means none is on file; it does not establish that a game contains no generative AI. Commercial price history is limited to prices Cobalt has recorded.
+
+`GET /games/{id}/graph` accepts `depth` and comma-separated `relation`; `GET /games/{id}/path/{other}` returns `from`, `to`, and `hops`. `GET /knowledge/providers` returns `providers`. `GET /knowledge/companies/{id}`, `/knowledge/engines/{id}`, and `/knowledge/franchises/{id}` return entity pages. `GET /research/{topic}` accepts `from`, `to`, and `format=csv`; unsupported topics can return 404. The full graph and research schemas depend on the selected data and topic.
+
+`POST /knowledge/query` accepts `text`, `releaseAfter`, `releaseBefore`, `engine`, `developer`, `genre`, `currency`, `maxPriceMinor`, `facts`, `limit`, and `offset`. Each fact has `group`, `key`, `state`, and optional `includeUnknown`. A 200 response contains `games` and a `note`; invalid filters return 400. Unknown facts are excluded unless requested per fact.
+
+```bash
+curl -X POST "$BASE_URL/knowledge/query" -H 'Content-Type: application/json' \
+  -d '{"facts":[{"group":"multiplayer","key":"coop","state":"true"}]}'
+```
+
+Staff with knowledge permissions can use `PUT /admin/games/{id}/knowledge`, `POST /admin/knowledge/sync`, `GET /admin/knowledge/jobs`, job `retry` and `cancel`, duplicate review, conflicts, quality, backfill, and identifier resolution. For example, sync accepts `gameId`, `provider`, `scope`, and `kind` (default `sync_game`) and returns 200 with `jobId` and `status: "queued"`. Duplicate resolution takes `{"action":"confirm"}` or `{"action":"dismiss"}`; invalid actions return 400. Cancellation can return 409, and retrying a missing job returns 404. The bundle and administrative workflow schemas are not exhaustive here; consult `internal/knowledge/http.go` and its tests before writing knowledge.
+
+## Blog administration
+
+The registered blog routes are staff routes. The backend includes public blog handler methods, but this route table does not mount them.
+
+| Method and path | Result |
+| --- | --- |
+| `GET /admin/blog/posts` | 200 with `posts`, `total`, `limit`, `offset`; accepts `q`, `status`, `limit`, `offset` (default 50, maximum 200). |
+| `POST /admin/blog/posts` | 201 with the created post. |
+| `GET /admin/blog/posts/{id}` | 200 with the post; 404 if missing. |
+| `PATCH /admin/blog/posts/{id}` | 200 with the updated post. |
+| `DELETE /admin/blog/posts/{id}` | 200 with `success`; deletes revisions too. |
+| `POST /admin/blog/posts/{id}/publish` or `/unpublish` | 200 with the updated post. Publishing requires content. |
+| `POST /admin/blog/posts/{id}/duplicate` | 201 with a new draft. |
+| `GET /admin/blog/posts/{id}/revisions` | 200 with `revisions`. |
+| `POST /admin/blog/posts/{id}/revisions/{revision}/restore` | 200 with the restored post; invalid revision is 400, missing revision is 404. |
+
+Create and patch accept fields including `title`, `slug`, `contentMarkdown`, `category`, `tags`, `status`, `scheduledAt`, `featured`, and cover and author metadata. A new post defaults to draft, category `Product`, and cover style `orbit`. A slug uses lowercase letters, digits, and single hyphens. Scheduled or published posts need content, and scheduled posts need an RFC 3339 `scheduledAt`. Validation errors return 400, duplicate slugs 409, missing posts 404, and insufficient staff permissions 403.
+
+```json
+{"title":"Release notes","slug":"release-notes","contentMarkdown":"What changed.","status":"draft"}
+```
+
+## GIF search
+
+`GET /social/gifs` requires a user token. `q` is optional and limited to 100 Unicode characters; an empty query returns trending GIFs. `page` defaults to 1 and must be 1–50. A Klipy GIF link can be used as the query; later pages for a link are empty. A 200 response contains `items`, `page`, and `hasNext`. Each item has `id`, `title`, `preview`, and `files`; each media rendition has `url`, `width`, `height`, and `size`. There are at most 24 items per page. Invalid inputs return 400, upstream throttling 429, provider failure 502, and missing configuration 503.
+
+## Public requests
+
+`POST /requests` accepts a required `message` of up to 4,000 characters, optional `system` up to 40 characters, and optional bare `email`. Whitespace is trimmed and an email is normalized to lowercase. It returns 201 with `success` and `willEmail`; 400 indicates invalid input. Submission stores the request and does not send an email immediately.
+
+```bash
+curl -X POST "$BASE_URL/requests" -H 'Content-Type: application/json' \
+  -d '{"message":"Nested folders please","system":"Windows","email":"sam@example.com"}'
+```
+
+`POST /requests/platform` accepts `platform` (`macos` or `linux`) and a required bare `email`. It returns 200 with `success` even for a duplicate submission; invalid input returns 400. Both public request routes are rate limited and can return 429.

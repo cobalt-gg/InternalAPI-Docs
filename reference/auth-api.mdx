@@ -1,0 +1,100 @@
+---
+title: "Authentication and accounts API"
+description: "Request and response contracts for core authentication, profiles, and sessions."
+---
+
+This reference describes the checked-in Go handlers. For browser OAuth, passkeys, launcher handoffs, mobile approvals, linked services, and invites, see [authentication flows](/reference/auth-flows-api). See [games and cloud data](/reference/games-and-data-api) for preferences. Nested profile and provider-defined schemas are not fully specified. Provider errors and deployment policy can add outcomes beyond those listed here. See the generated API reference for the route inventory.
+
+Send `Authorization: Bearer <idToken>` on endpoints marked **user**. Public endpoints do not require it. JSON requests accept one JSON value; unknown fields are ignored, and the general JSON body limit is 1 MiB. Invalid input returns 400; missing, invalid, or revoked credentials can return 401, and suspended accounts can return 403. Errors use the envelope described in [API contract](/api-overview). Provider and infrastructure failures can also occur.
+
+## Sign up and sign in
+
+### `POST /auth/sign-up` — public
+
+Send `email`, `password`, `displayName`, and `username` as strings. Email must be a valid bare address of at most 320 bytes; the password must contain 8–128 bytes. The trimmed display name must contain 1–32 Unicode characters. A username is normalized to lowercase, with an optional leading `@` removed, and must match `[a-z0-9_]{3,24}` and not be reserved. A taken tag can receive a `#NNNN` suffix.
+
+```json
+{"email":"player@example.com","password":"example-password","displayName":"River","username":"river"}
+```
+
+A 201 response is the token response below. When email confirmation is required, the response is 202 with `{"confirmationRequired":true,"message":"Check your email, then sign in to finish creating your profile."}`. In that branch, the handler does not create the requested profile yet.
+
+### `POST /auth/sign-in` — public
+
+Send `email` and `password` strings; both must be nonempty and the password is limited to 128 bytes. Optional `trustedDeviceId` and `trustedDeviceSecret` are used together to recognize a trusted mobile device. A normal 200 response is the token response. If an enrolled mobile device requires approval, 202 instead returns `approvalRequired`, `approvalId`, `claimToken`, `expiresAt`, and `device`. The approval workflow is not fully documented here.
+
+### Token response
+
+Sign-in, immediate sign-up, and completed code verification return `uid`, `email`, `idToken`, `refreshToken`, `expiresIn`, and `profile`. `expiresIn` is a string containing seconds. Treat both tokens as credentials. The profile fields are described below.
+
+### `POST /auth/refresh` — public
+
+Send `{"refreshToken":"<refresh-token>"}`. A 200 response has `idToken`, `refreshToken`, and string `expiresIn`; it does not include a profile. A known revoked session returns 401 with `SESSION_REVOKED`. The provider may reject a token for other reasons.
+
+### `POST /auth/forgot-password` — public
+
+Send `{"email":"player@example.com"}`. A parseable email is required. The response is 200 `{"success":true}` even for provider client-side failures, avoiding disclosure of whether an account exists. Provider outages can still surface.
+
+### `POST /auth/verify-code` — public
+
+Send `type` (defaults to `signup`) and either `tokenHash`, or `email` and `code`. A token hash is limited to 256 bytes; otherwise the email must parse and the trimmed code must be nonempty and at most 64 bytes. The provider validates the verification type and credentials. A completed verification returns 200 with the token response. For an incomplete secure email change, 202 returns `{"pending":true,"email":"...","newEmail":"..."}`. A `recovery` verification starts a recovery session.
+
+### `POST /auth/resend-code` — public
+
+Send `email` and optional `type` (default `signup`). A parseable email is required. A 200 response is `{"ok":true}` even for provider client-side failures; server failures can surface.
+
+## Profile
+
+### `GET /auth/profile` — user
+
+Returns 200 with the caller's profile. The object contains `uid`, `displayName`, `username`, nullable `avatarUrl`, `bannerUrl`, and `bio`, `flairs`, `showcaseGames`, `showcaseBlocks`, `recentGames`, `createdAt`, `isAdmin`, and `isBanned`. Linked-account fields are nullable: `discordId`, `discordUsername`, `discordAvatar`, `steamId`, `steamProfileUrl`, `itchId`, `itchUsername`, `itchUrl`, `twitchId`, `twitchLogin`, `twitchDisplayName`, and `twitchAvatarUrl`. Nested flair and showcase item schemas are not fully specified here.
+
+### `PATCH /auth/profile` — user
+
+Send at least one of `displayName`, `username`, `bio`, `showcaseGames`, `recentGames`, `showcaseBlocks`, or `flairs`. The first two follow the sign-up rules. `bio` is at most 300 Unicode characters. The three showcase/recent fields are arrays of objects, limited respectively to 6, 3, and 20 items and 65,536 serialized bytes per array. Flairs may only be reordered or hidden. A successful update returns 200 with the updated profile; an empty update or invalid values return 400.
+
+```json
+{"displayName":"River Park","bio":"Playing co-op games."}
+```
+
+### `POST /auth/avatar` and `POST /auth/banner` — user
+
+Send raw image bytes, not multipart form data. The handler detects JPEG, PNG, GIF, and WebP from content. Avatar is limited to 5 MiB and banner to 8 MiB. A 200 response contains `avatarUrl` or `bannerUrl` respectively. Empty images return 400, oversized images 413, unsupported types 415, and unavailable storage 503.
+
+### `DELETE /auth/profile` — user
+
+With a configured grace period and an administrable identity provider, returns 202 with `scheduled: true`, `deleteAfter` timestamp, and `success: true`; sessions are revoked, and signing in during the grace period cancels deletion. Otherwise deletion is immediate and returns 200 `{"success":true}`.
+
+## Credentials
+
+### `POST /auth/change-password` — user
+
+Send `newPassword` and optionally `currentPassword`. The new password must contain 8–128 bytes. Depending on policy, the current password is required except for a recent recovery session. The provider performs the update. Success returns 200 `{"success":true}` and the handler attempts to revoke all sessions.
+
+### `POST /auth/change-email` — user
+
+Send `email` and optionally `currentPassword`. The trimmed email must be a valid bare address of at most 320 bytes. The provider initiates the change. A 202 response contains `confirmationRequired: true`, `secureEmailChange` (boolean), and the requested `email`. Verification completes the change; secure email change may require codes from both addresses.
+
+## Sessions
+
+### `GET /auth/sessions` — user
+
+Returns 200 `{"sessions":[...]}`. Each entry contains `id`, `client`, `device`, `computerName`, `ip`, `createdAt`, `lastSeenAt`, nullable `revokedAt`, and booleans `active`, `current`, and `launcherOnline`.
+
+### `POST /auth/sessions/heartbeat` — user
+
+Send `{"computerName":"Desktop"}` with a `User-Agent` beginning `Cobalt Launcher/`. The trimmed name must be nonempty and at most 128 bytes. This records launcher presence for the current access token. Success returns 200 `{"success":true}`; an invalid user agent or name returns 400.
+
+### `DELETE /auth/sessions/{id}` — user
+
+Revokes the caller's specified session. Success returns 200 `{"success":true}`. An empty or over-64-byte ID is invalid; an unmatched session returns 404.
+
+### `DELETE /auth/sessions` — user
+
+Revokes the caller's other sessions, preserving the session associated with the current access token. Returns 200 with `{"revoked":0}` where the number is the number revoked.
+
+## Consent and waitlist
+
+`GET /auth/consent/{id}` and `POST /auth/consent/{id}` require a user token. The POST accepts `{"action":"..."}`. Both return the identity provider's response with status 200; allowed actions and response fields are provider-dependent and not fully specified here. Banned profiles cannot consent.
+
+`GET /auth/waitlist` requires a user token and returns 200 with `status: "approved"` and `downloads`, an array of objects containing `platform`, `version`, `file`, `url`, and numeric `size`. `approvedAt` appears when a stored approval exists. The waitlist is closed and the handler currently approves every account; available downloads depend on configured releases and update feeds.

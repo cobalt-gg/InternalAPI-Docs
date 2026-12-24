@@ -1,0 +1,113 @@
+﻿---
+title: "Social and realtime API"
+description: "Social endpoints, live chat relay, legacy message history, and WebSocket events."
+---
+
+This reference describes the checked-in backend handlers. For squads, game sessions, and lobby invitations, see [squads and sessions](/reference/sessions-api). Paths are relative to the API origin. Unless stated otherwise, send a user access token as `Authorization: Bearer <token>` and JSON bodies as `Content-Type: application/json`. Standard errors include `error`, `code`, `message`, `requestId`, and `retryable`; see [API contract](/api-overview). Authentication, malformed JSON, and backend failures can produce additional errors beyond those listed below. A `200` success described as success returns `{"success":true}`.
+
+## Friends and search
+
+| Method and path | Request and response |
+| --- | --- |
+| `GET /social/friends` | `200` with `friends`, an array of accepted friends, limited to 1,000. Each entry has `uid`, `displayName`, `username`, `avatarUrl`, `discordId`, `discordUsername`, `publicKey`, `presence`, `game`, `game_id`, `vr`, `steam_app_id`, `steam_lobby`, `steam_host_id`, and `activities`. Some profile and activity values can be null. |
+| `POST /social/friends/request` | JSON `username`; the handler trims and lowercases it. `200` returns `success`, `targetUsername`, and `targetDisplayName`. Adding yourself gives `400` (`CANNOT_ADD_SELF`); an accepted or pending relationship gives `409` (`ALREADY_FRIENDS` or `REQUEST_PENDING`); a blocked relationship gives `403` (`BLOCKED`). |
+| `POST /social/friends/accept` | JSON `uid` is the requester's UID. `200` success; `404` (`REQUEST_NOT_FOUND`) if no incoming pending request matches. |
+| `GET /social/friends/pending` | `200` with `incoming` and `outgoing` arrays. Entries contain `uid`, `displayName`, `username`, `avatarUrl`, and `created_at`; at most 1,000 relationships are read. |
+| `DELETE /social/friends/{uid}` | `200` success even if no matching relationship exists. This deletes the relationship in either direction. |
+| `GET /social/search?q=...` | `200` with `users` containing `uid`, `display_name`, `username`, and `avatar_url`, up to 20 results. A trimmed query shorter than two bytes returns an empty array; over 100 bytes returns `400`. Search excludes the caller and banned users. |
+
+For example, send a request and then accept it from the other account:
+
+```json
+{"username":"alex"}
+```
+
+```json
+{"uid":"requester-uid"}
+```
+
+## Presence and profile keys
+
+`PUT /social/presence` accepts `status` (`online`, `playing`, `offline`, or `idle`; default `online`), optional nullable strings `game`, `game_id`, `steam_app_id`, `steam_lobby`, `steam_host_id`, and boolean `vr`. It returns `200` success or `400` for an invalid status. `offline` clears game and Steam details and sets `vr` false. Changes may revoke incompatible current game sessions. Presence changes are published to accepted friends when the public snapshot changes.
+
+```json
+{"status":"playing","game":"Example game","game_id":"game-123","vr":false}
+```
+
+`PUT /social/presence/xbox` and `PUT /social/presence/playstation` exist only when their respective connector key is configured. Authenticate with that connector key as a bearer token, not a user token. JSON has `uid`, required boolean `playing`, `game`, `game_id`, and RFC 3339 `observed_at`. A playing activity requires a nonempty trimmed game; future or expired observations are invalid. Game and game ID are limited to 256 and 128 bytes. Newer observations replace older ones; `200` returns success, `400` indicates invalid activity, and `401` an invalid key.
+
+`POST /social/keys` accepts `{"publicKey":"..."}` and returns `200` success. The string must be nonempty and no longer than 16,384 bytes. `GET /social/keys/{uid}` returns `200` with `uid` and `publicKey` for a non-banned user. The server stores the supplied string; this endpoint does not specify a key format.
+
+## Live chat relay
+
+`POST /social/chat/relay` forwards an encrypted envelope to currently connected recipients. It does not store messages or queue them for offline delivery. Supply exactly one of `to` and `groupId`. Direct recipients must be accepted friends; group recipients are the current non-banned members other than the sender. Provide exactly one `keys` entry per current recipient, keyed by UID.
+
+```json
+{"id":"message_id_123456789","to":"friend-uid","box":"encrypted_payload","keys":{"friend-uid":"encrypted_key"}}
+```
+
+`id` is 16–96 bytes; `box` is nonempty and at most 256 KiB; each key is nonempty and at most 2,048 bytes. All three use only ASCII letters, digits, `_`, and `-`. `to` and `groupId` are at most 128 bytes; you cannot send a direct message to yourself. A valid request returns `200`:
+
+```json
+{"queued":["friend-uid"],"unavailable":[]}
+```
+
+`queued` means at least one live connection accepted the event into its queue, not that the recipient received or decrypted it. `unavailable` includes recipients without an eligible connection or with insufficient queue capacity. Invalid envelopes return `400`; a direct recipient who is not a friend returns `403`; a missing recipient or inaccessible group returns `404`; missing, extra, or invalid recipient keys return `409`. The backend validates envelope shape, not the encryption scheme or plaintext.
+
+Each eligible connection receives a JSON text event with `type: "chat.envelope"`, `id`, `from`, `to`, `conversation`, `groupId`, `box`, and the recipient's singular `key`. For a direct conversation, `conversation` is the two UIDs sorted lexically and joined with `:`; `groupId` is an empty string. For a group it is the group ID.
+
+## Chat groups
+
+| Method and path | Request and response |
+| --- | --- |
+| `POST /social/chat/groups` | JSON `members` is an array of 2–15 distinct accepted friend UIDs, excluding the caller. `201` returns `id`, `ownerUid`, and sorted `members`, including the creator. Invalid members or size give `400`; non-friends give `403`. |
+| `GET /social/chat/groups` | Optional `limit` (default 50, maximum 100) and `after` group ID. `200` returns `groups` as objects with `id`, and `next`, an ID or empty string. |
+| `GET /social/chat/groups/{id}` | `200` returns `id`, `ownerUid`, and sorted `members`. Only a current non-banned member can read the group; otherwise `404`. Banned members are omitted. |
+| `PUT /social/chat/groups/{id}/members/{uid}` | Owner adds an accepted friend. `200` success, including if already a member; `403` for a non-owner or non-friend; `409` when full. Maximum 16 members. |
+| `DELETE /social/chat/groups/{id}/members/{uid}` | Owner can remove a member; a member can remove themself. Removing the owner deletes the group. `200` success; `403` if a non-owner removes someone else; inaccessible groups return `404`. |
+
+```json
+{"members":["friend-one-uid","friend-two-uid"]}
+```
+
+## Legacy direct-message history
+
+Message storage writes are retired. `POST /social/messages`, `PATCH /social/messages/{id}`, `DELETE /social/messages/{id}`, `POST /social/messages/{id}/react`, and `POST /social/dm/{uid}/read` return `410` with the message `message storage has been retired; use the live chat relay`. Existing stored ciphertext remains readable.
+
+`GET /social/dm/{uid}` accepts `limit` (default 50, maximum 100) and optional `before`, a nonnegative Unix timestamp in milliseconds. `200` returns `messages` and boolean `hasMore`. The selected page is returned in chronological order. Invalid timestamps return `400`.
+
+`GET /social/dm/sync` accepts `cursor` or `since`, a nonnegative Unix millisecond timestamp; `cursor` takes precedence. `200` returns `messages`, `now` (milliseconds), `hasMore`, and `nextCursor`. Up to 500 records are returned in update order; use `nextCursor` for the next page. Invalid cursors or timestamps return `400`.
+
+Both responses shape each stored record with `id`, `pairKey`, `senderUid`, `receiverUid`, `ciphertext`, `iv`, `authTag`, `replyTo`, `reactions`, `edited`, `deleted`, `ts`, and `updatedTs`. Timestamps are Unix milliseconds; `reactions` is an object mapping reaction strings to UID arrays. Stored fields may be null.
+
+## WebSocket
+
+Connect to `GET /social/ws` with a user bearer token. If no bearer token is present, this route also accepts the `token` query parameter. An absent Origin is allowed; a supplied Origin must match the configured allowlist or `*`, otherwise the server returns `403`. The hub permits up to eight connections per user; exceeding the limit returns `503`. The hub is process-local. It sends JSON text events, pings every 25 seconds, has a 60-second read idle timeout, and disconnects a connection that cannot keep up with ordinary event traffic.
+
+A client can send `typing` or `typing_stop` to an accepted friend:
+
+```json
+{"type":"typing","to":"friend-uid"}
+```
+
+The recipient receives `{"type":"typing","from":"sender-uid","pairKey":"friend-uid:sender-uid"}` with the UIDs sorted lexically. Invalid, unauthorized, or too-frequent signals are ignored; signals are limited to one per connection per 200 milliseconds. Other client messages are ignored.
+
+Other server events include `chat.envelope` as described above; `presence` with `data` containing `uid`, `presence`, `game`, `game_id`, `vr`, `steam_app_id`, `steam_lobby`, `steam_host_id`, and `activities`; `profile` with `data` containing `uid`, `avatarUrl`, and `bannerUrl`; and `game_sessions_changed` without a payload. Presence is sent to accepted friends; profile updates also reach the user's own connections.
+
+## Invites, connections, and GIFs
+
+| Method and path | Request and response |
+| --- | --- |
+| `POST /social/invite` | JSON `to_uid` and `app_id` are required; `lobby`, `host_id`, and `game` are nullable strings. Recipient must be a friend. `200` success; `400` for missing target or game, `403` for non-friends. |
+| `GET /social/invites` | `200` with `invites`, up to 100 objects containing `id`, `from_uid`, `app_id`, `lobby`, `host_id`, `game`, and `from_name`. Reading consumes the returned invites. |
+| `POST /lobby/invite` | Authenticated JSON `cobalt_id`, `steam_id`, `lobby_id`, and `players` (1–256 strings). `201` returns `id` and `expires_at`, 24 hours after creation; invalid input gives `400`. |
+| `GET /lobby/invite/{id}` | Public. `200` returns `id`, `cobalt_id`, `steam_id`, `lobby_id`, `players`, `created_at`, and `expires_at` for an unexpired invite. |
+| `POST /social/discord/oauth` or `POST /social/discord/link` | JSON `code` and optional `redirectUri` (default `http://127.0.0.1:42070/discord-auth`). `200` returns the account profile plus `discordVerified: true`. Missing code gives `400`, an already linked Discord account gives `409`, missing configuration gives `503`, and upstream failures can give `502` or `503`. |
+| `DELETE /social/discord/unlink` | `200` success. |
+| `POST /social/itch/link` | JSON `accessToken`; `200` returns the account profile. Invalid input gives `400`, rejected credentials `401`, a duplicate link `409`, and upstream failures `502`. |
+| `DELETE /social/itch/unlink` | `200` success. |
+| `GET /social/gifs` | Optional `q` (at most 100 Unicode characters) and `page` (1–50, default 1). Empty `q` selects trending. `200` returns `items`, `page`, `hasNext`; each item has `id`, `title`, `preview`, and `files`. Each media object has `url`, `width`, `height`, `size`. Missing configuration returns `503`, upstream failures `502`, and upstream rate limiting `429`. |
+
+## Remaining coverage
+
+The router also exposes squad operations under `/social/squad` and multiplayer session operations under `/social/game-sessions`. Their complete request fields, response shapes, authorization rules, and errors are not documented on this page. Consult `internal/social/squads.go`, `internal/social/game_sessions.go`, and their tests before implementing a client. Activity object fields, key and ciphertext formats, and all middleware or deployment-specific errors are likewise outside this page's verified detail. The generated [API contract](/api-overview) lists routes but may have incomplete body schemas.

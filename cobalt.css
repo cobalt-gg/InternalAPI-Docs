@@ -1,0 +1,2 @@
+/* Cobalt UI kit ribbon: the five brand colors, in order. */
+#navbar { border-top: 4px solid transparent; border-image: linear-gradient(90deg, #3b4275 0 20%, #527fba 20% 40%, #e8c65b 40% 60%, #d97840 60% 80%, #b9403c 80% 100%) 1; }

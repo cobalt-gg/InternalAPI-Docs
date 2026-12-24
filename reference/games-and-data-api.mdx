@@ -1,0 +1,95 @@
+﻿---
+title: "Games, playtime, and cloud saves"
+description: "Request and response details for catalog lookups and personal game data."
+---
+
+These contracts are based on the backend handlers and integration tests at the snapshot noted on the home page. Example IDs and tokens are placeholders. Catalog routes below are public. Playtime, save, and settings routes require `Authorization: Bearer <access token>`.
+
+## Find or index a game
+
+`POST /games` accepts `name` (or `gameName`) and an optional numeric Steam app ID string, `steamId`. The name must be nonblank and no longer than 512 characters. A known game returns 200; a newly indexed game returns 201. A missing game or unavailable provider can result in 404 or 503. `GET /games/{name}` resolves an ID, slug, or known lookup key and can also index a missing title, returning 201.
+
+```bash
+curl -X POST "$BASE_URL/games" \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Hades","steamId":"1145360"}'
+```
+
+A successful game object has `gameId`, `gameName`, `slug`, `releaseYear`, `publisher`, `developer`, `description`, `platforms`, `genres`, `rating`, `price`, `currentPrice`, `source`, and `updatedAt`. Values depend on the provider and available metadata. A Steam app ID is a stronger match than title alone.
+
+## Resolve games in bulk
+
+`POST /games/bulk` takes `names` and/or `ids`, with 1–100 entries combined. Optional `items` (at most 100) associate names with numeric `steamId` strings; each item requires both fields. A 200 response contains `games`, `missing`, `matches`, and `count`. Each match contains `name`, `steamId`, and `gameId`. A conflicting Steam identity can put a name in `missing`; do not assume a title-only match is correct.
+
+```json
+{
+  "names": ["Hades", "Unknown game"],
+  "ids": [],
+  "items": [{"name": "Hades", "steamId": "1145360"}]
+}
+```
+
+Example response shape (contents depend on the catalog):
+
+```json
+{
+  "games": [],
+  "missing": ["Hades", "Unknown game"],
+  "matches": [],
+  "count": 0
+}
+```
+
+`GET /games/list` returns `games` and `count`; `limit` defaults to 50 and is capped at 200, and `offset` defaults to 0. `GET /games/updates` accepts RFC 3339 `since`, `limit` (default 1000, max 5000), and `offset`; it returns `updates`, `hasMore`, and `nextOffset`. Each update contains `gameId` and `updatedAt`.
+
+## Sync playtime
+
+`POST /sync` records a game session and updates totals in a transaction. It accepts `gameId`, `gameName`, `totalSeconds`, `lastPlayed`, and `session` with `id`, `start`, and `duration`. Times are RFC 3339 timestamps; omitted times use the server's current time. Numeric values must be nonnegative and fit a signed 32-bit integer. `gameId` is required and has a 128-character limit; `gameName` has a 1024-character limit.
+
+```json
+{
+  "gameId": "game-123",
+  "gameName": "Hades",
+  "totalSeconds": 3600,
+  "lastPlayed": "2026-12-24T12:00:00Z",
+  "session": {"id": "device-session-1", "start": "2026-12-24T11:00:00Z", "duration": 3600}
+}
+```
+
+The 200 response is `{"ok": true, "sessionId": "..."}`. Reusing a session ID (or, if absent, its start timestamp) makes retries refer to the same session. If both are absent, each sync is a new session. Totals never decrease. `GET /totals` returns an array; `GET /totals/{gameId}` returns one row. Rows contain `game_id`, `game_name`, `total_seconds`, `last_played`, and `session_count`.
+
+## Cloud save archives
+
+`GET /saves` returns `{"saves": [...]}`; `GET /saves/{gameId}` returns metadata for one save. `POST /saves/{gameId}/upload` sends the archive as the **raw request body**, not multipart JSON. The default maximum is 100 MiB; empty archives are rejected. Optional headers are `X-Game-Name`, `X-Device-Name`, `X-Emulator` (defaults to `ryujinx`), and `X-Local-Modified-At` (RFC 3339). The server returns the stored metadata with status 201.
+
+```bash
+curl -X POST "$BASE_URL/saves/game-123/upload" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H 'Content-Type: application/zip' \
+  -H 'X-Game-Name: Hades' \
+  --data-binary '@save.zip'
+```
+
+`GET /saves/{gameId}/download` streams a ZIP with `X-Cloud-Modified-At`, `X-Game-Name`, `X-Emulator`, and `X-Save-Size` headers. `DELETE /saves/{gameId}` returns `{"success": true}` and queues object cleanup. Storage-dependent requests return 503 when storage is not configured.
+
+## Save preferences
+
+`GET /settings` and `PUT /settings` read and replace global save settings. The defaults are:
+
+```json
+{"enabled": true, "conflictMode": "ask", "autoUpload": true}
+```
+
+`conflictMode` is `ask`, `prefer_cloud`, or `prefer_local`. `GET /settings/{gameId}` returns the effective settings and `hasOverride`. `PUT /settings/{gameId}` sets an override and returns it with `hasOverride: true`; `DELETE /settings/{gameId}` removes it and returns `{"success": true, "reverted": true}`. Omitted fields in a PUT take default values, rather than preserving the previous values.
+
+## Account cloud settings and telemetry
+
+`GET /auth/cloud-settings/{app}` returns `revision` and `settings`, with an empty revision and empty object before the first write. The supported app values are `launcher` and `id`. `PUT` takes both fields and returns the new revision and settings. Send the revision last read: a stale revision returns 409 and requires a fresh read and merge. The settings object is limited to 64 KiB.
+
+```json
+{"revision": "", "settings": {"theme": "dark"}}
+```
+
+`GET /auth/telemetry` returns `{"enabled": true}` by default; `PUT /auth/telemetry` requires a Boolean `enabled` and echoes it. `GET` and `PUT /auth/year-review/{year}` operate on client-encrypted `ciphertext`; years 2000–2100 are accepted, and telemetry opt-out causes 403. The backend validates the encoded payload, not its plaintext.
+
+`POST /telemetry` is an anonymous aggregate endpoint: a tested valid body is `{"event":"launcher_started","platform":"windows"}` and returns 204. It rejects extra fields and credentialed requests. Do not send user identifiers.

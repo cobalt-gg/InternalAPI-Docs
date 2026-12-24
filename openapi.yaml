@@ -365,6 +365,205 @@ components:
                 success:
                     type: boolean
             type: object
+        AccountFlair:
+            type: object
+            properties:
+                id:
+                    type: string
+                label:
+                    type: string
+                icon:
+                    type: string
+                tooltip:
+                    type: string
+                color:
+                    type: string
+                display:
+                    type: string
+                hidden:
+                    type: boolean
+            required:
+            - id
+            - label
+            - display
+        AccountProfile:
+            type: object
+            properties:
+                uid:
+                    type: string
+                displayName:
+                    type: string
+                username:
+                    type: string
+                avatarUrl:
+                    type: string
+                    nullable: true
+                bannerUrl:
+                    type: string
+                    nullable: true
+                bio:
+                    type: string
+                    nullable: true
+                discordId:
+                    type: string
+                    nullable: true
+                discordUsername:
+                    type: string
+                    nullable: true
+                discordAvatar:
+                    type: string
+                    nullable: true
+                steamId:
+                    type: string
+                    nullable: true
+                steamProfileUrl:
+                    type: string
+                    nullable: true
+                itchId:
+                    type: string
+                    nullable: true
+                itchUsername:
+                    type: string
+                    nullable: true
+                itchUrl:
+                    type: string
+                    nullable: true
+                twitchId:
+                    type: string
+                    nullable: true
+                twitchLogin:
+                    type: string
+                    nullable: true
+                twitchDisplayName:
+                    type: string
+                    nullable: true
+                twitchAvatarUrl:
+                    type: string
+                    nullable: true
+                flairs:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/AccountFlair'
+                showcaseGames:
+                    type: array
+                    items: {}
+                showcaseBlocks:
+                    nullable: true
+                recentGames:
+                    type: array
+                    items: {}
+                createdAt:
+                    type: string
+                    format: date-time
+                isAdmin:
+                    type: boolean
+                isBanned:
+                    type: boolean
+            required:
+            - uid
+            - displayName
+            - username
+            - avatarUrl
+            - bannerUrl
+            - bio
+            - discordId
+            - discordUsername
+            - discordAvatar
+            - steamId
+            - steamProfileUrl
+            - itchId
+            - itchUsername
+            - itchUrl
+            - twitchId
+            - twitchLogin
+            - twitchDisplayName
+            - twitchAvatarUrl
+            - flairs
+            - showcaseGames
+            - showcaseBlocks
+            - recentGames
+            - createdAt
+            - isAdmin
+            - isBanned
+        AccountTokenResponse:
+            type: object
+            properties:
+                uid:
+                    type: string
+                email:
+                    type: string
+                idToken:
+                    type: string
+                refreshToken:
+                    type: string
+                expiresIn:
+                    type: string
+                    description: Lifetime in seconds, encoded as a string.
+                profile:
+                    $ref: '#/components/schemas/AccountProfile'
+            required:
+            - uid
+            - email
+            - idToken
+            - refreshToken
+            - expiresIn
+            - profile
+        AccountRefreshResponse:
+            type: object
+            properties:
+                idToken:
+                    type: string
+                refreshToken:
+                    type: string
+                expiresIn:
+                    type: string
+                    description: Lifetime in seconds, encoded as a string.
+            required:
+            - idToken
+            - refreshToken
+            - expiresIn
+        AccountSession:
+            type: object
+            properties:
+                id:
+                    type: string
+                client:
+                    type: string
+                device:
+                    type: string
+                computerName:
+                    type: string
+                ip:
+                    type: string
+                    description: Masked network block (IPv4 /24 or IPv6 /48), or empty when unavailable.
+                createdAt:
+                    type: string
+                    format: date-time
+                lastSeenAt:
+                    type: string
+                    format: date-time
+                revokedAt:
+                    type: string
+                    format: date-time
+                    nullable: true
+                active:
+                    type: boolean
+                current:
+                    type: boolean
+                launcherOnline:
+                    type: boolean
+            required:
+            - id
+            - client
+            - device
+            - computerName
+            - ip
+            - createdAt
+            - lastSeenAt
+            - revokedAt
+            - active
+            - current
+            - launcherOnline
     securitySchemes:
         bearerAuth:
             bearerFormat: JWT
@@ -386,7 +585,7 @@ paths:
             operationId: getAdminArtQueue
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -417,7 +616,7 @@ paths:
             operationId: getAdminBlogPosts
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -453,7 +652,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -496,7 +695,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -532,7 +731,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -574,7 +773,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -617,7 +816,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -660,7 +859,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -697,7 +896,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -745,7 +944,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -788,7 +987,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -819,7 +1018,7 @@ paths:
             operationId: getAdminCatalogCoverage
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -850,7 +1049,7 @@ paths:
             operationId: getAdminDiscoverFeatured
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -886,7 +1085,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -929,7 +1128,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -971,7 +1170,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1002,7 +1201,7 @@ paths:
             operationId: getAdminFlairs
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1038,7 +1237,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1081,7 +1280,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1123,7 +1322,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1160,7 +1359,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1197,7 +1396,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1234,7 +1433,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1271,7 +1470,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1308,7 +1507,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1338,7 +1537,7 @@ paths:
             operationId: getAdminGames
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1374,7 +1573,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1417,7 +1616,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1459,7 +1658,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1507,7 +1706,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1554,7 +1753,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1597,7 +1796,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1634,7 +1833,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1676,7 +1875,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1719,7 +1918,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1750,7 +1949,7 @@ paths:
             operationId: getAdminInvites
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1786,7 +1985,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1829,7 +2028,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1872,7 +2071,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1909,7 +2108,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1940,7 +2139,7 @@ paths:
             operationId: getAdminKnowledgeConflicts
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -1971,7 +2170,7 @@ paths:
             operationId: getAdminKnowledgeDuplicates
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2014,7 +2213,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2045,7 +2244,7 @@ paths:
             operationId: getAdminKnowledgeJobs
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2088,7 +2287,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2131,7 +2330,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2162,7 +2361,7 @@ paths:
             operationId: getAdminKnowledgeQuality
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2199,7 +2398,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2236,7 +2435,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2267,7 +2466,7 @@ paths:
             operationId: getAdminSettings
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2303,7 +2502,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2334,7 +2533,7 @@ paths:
             operationId: getAdminTelemetry
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2365,7 +2564,7 @@ paths:
             operationId: getAdminUsers
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2408,7 +2607,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2444,7 +2643,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2486,7 +2685,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2534,7 +2733,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2577,7 +2776,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2608,7 +2807,7 @@ paths:
             operationId: getAdminWaitlist
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2651,7 +2850,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2682,7 +2881,7 @@ paths:
             operationId: getApiV1AdminAccounts
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2735,7 +2934,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2774,7 +2973,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2818,7 +3017,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2876,7 +3075,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2922,7 +3121,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -2967,7 +3166,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3020,7 +3219,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3054,7 +3253,7 @@ paths:
             operationId: getApiV1AdminActivity
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3087,7 +3286,7 @@ paths:
             operationId: getApiV1AdminArtwork
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3132,7 +3331,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3165,7 +3364,7 @@ paths:
             operationId: getApiV1AdminAudit
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3198,7 +3397,7 @@ paths:
             operationId: getApiV1AdminBlogPosts
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3236,7 +3435,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3289,7 +3488,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3328,7 +3527,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3372,7 +3571,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3417,7 +3616,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3462,7 +3661,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3501,7 +3700,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3551,7 +3750,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3596,7 +3795,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3629,7 +3828,7 @@ paths:
             operationId: getApiV1AdminCatalogCoverage
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3662,7 +3861,7 @@ paths:
             operationId: getApiV1AdminCatalogMatches
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3707,7 +3906,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3740,7 +3939,7 @@ paths:
             operationId: getApiV1AdminConfiguration
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3778,7 +3977,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3811,7 +4010,7 @@ paths:
             operationId: getApiV1AdminDiagnostics
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3844,7 +4043,7 @@ paths:
             operationId: getApiV1AdminEmailsCampaigns
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3882,7 +4081,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3921,7 +4120,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3954,7 +4153,7 @@ paths:
             operationId: getApiV1AdminFeatured
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -3992,7 +4191,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4037,7 +4236,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4081,7 +4280,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4114,7 +4313,7 @@ paths:
             operationId: getApiV1AdminFlairs
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4152,7 +4351,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4205,7 +4404,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4250,7 +4449,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4289,7 +4488,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4328,7 +4527,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4367,7 +4566,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4415,7 +4614,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4464,7 +4663,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4497,7 +4696,7 @@ paths:
             operationId: getApiV1AdminGames
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4550,7 +4749,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4589,7 +4788,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4633,7 +4832,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4691,7 +4890,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4741,7 +4940,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4786,7 +4985,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4825,7 +5024,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4869,7 +5068,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4914,7 +5113,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4953,7 +5152,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -4986,7 +5185,7 @@ paths:
             operationId: getApiV1AdminHealth
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5019,7 +5218,7 @@ paths:
             operationId: getApiV1AdminIndexers
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5069,7 +5268,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5102,7 +5301,7 @@ paths:
             operationId: getApiV1AdminInvites
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5140,7 +5339,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5193,7 +5392,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5239,7 +5438,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5272,7 +5471,7 @@ paths:
             operationId: getApiV1AdminJobs
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5311,7 +5510,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5364,7 +5563,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5410,7 +5609,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5455,7 +5654,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5494,7 +5693,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5527,7 +5726,7 @@ paths:
             operationId: getApiV1AdminKnowledgeConflicts
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5560,7 +5759,7 @@ paths:
             operationId: getApiV1AdminKnowledgeDuplicates
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5605,7 +5804,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5638,7 +5837,7 @@ paths:
             operationId: getApiV1AdminKnowledgeJobs
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5683,7 +5882,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5728,7 +5927,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5761,7 +5960,7 @@ paths:
             operationId: getApiV1AdminKnowledgeQuality
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5800,7 +5999,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5839,7 +6038,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5872,7 +6071,7 @@ paths:
             operationId: getApiV1AdminLauncher
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5911,7 +6110,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -5956,7 +6155,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -6000,7 +6199,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -6045,7 +6244,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -6097,7 +6296,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -6131,7 +6330,7 @@ paths:
             operationId: getApiV1AdminMe
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -6164,7 +6363,7 @@ paths:
             operationId: getApiV1AdminMetrics
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -6197,7 +6396,7 @@ paths:
             operationId: getApiV1AdminOverview
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -6230,7 +6429,7 @@ paths:
             operationId: getApiV1AdminProviders
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -6263,7 +6462,7 @@ paths:
             operationId: getApiV1AdminRealtime
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -6296,7 +6495,7 @@ paths:
             operationId: getApiV1AdminReleases
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -6390,7 +6589,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -6525,7 +6724,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -6569,7 +6768,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -6729,7 +6928,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -6763,7 +6962,7 @@ paths:
             operationId: getApiV1AdminReleasesInstallers
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -6899,7 +7098,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7077,7 +7276,7 @@ paths:
             operationId: getApiV1AdminRequests
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7130,7 +7329,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7176,7 +7375,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7215,7 +7414,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7248,7 +7447,7 @@ paths:
             operationId: getApiV1AdminStaff
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7281,7 +7480,7 @@ paths:
             operationId: getApiV1AdminStorage
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7314,7 +7513,7 @@ paths:
             operationId: getApiV1AdminTelemetry
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7347,7 +7546,7 @@ paths:
             operationId: getApiV1AdminWaitlist
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7400,7 +7599,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7446,7 +7645,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7489,7 +7688,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -7512,7 +7711,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -7535,7 +7734,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7565,7 +7764,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7595,7 +7794,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7625,7 +7824,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7655,7 +7854,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7678,15 +7877,34 @@ paths:
         get:
             operationId: getAuthCloudSettingsApp
             parameters:
-                - in: path
-                  name: app
-                  required: true
-                  schema:
+            -   in: path
+                name: app
+                required: true
+                schema:
                     type: string
+                    enum:
+                    - launcher
+                    - id
             responses:
-                "200":
+                '200':
                     description: Success
-                "401":
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    revision:
+                                        type: string
+                                    settings:
+                                        type: object
+                                        additionalProperties: true
+                                required:
+                                - revision
+                                - settings
+                            example:
+                                revision: ''
+                                settings: {}
+                '401':
                     content:
                         application/json:
                             schema:
@@ -7699,29 +7917,61 @@ paths:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: GET /auth/cloud-settings/{app}
             tags:
-                - auth
+            - auth
             x-auth: user
         put:
             operationId: putAuthCloudSettingsApp
             parameters:
-                - in: path
-                  name: app
-                  required: true
-                  schema:
+            -   in: path
+                name: app
+                required: true
+                schema:
                     type: string
+                    enum:
+                    - launcher
+                    - id
             requestBody:
+                required: true
                 content:
                     application/json:
                         schema:
-                            additionalProperties: true
                             type: object
+                            properties:
+                                revision:
+                                    type: string
+                                settings:
+                                    type: object
+                                    additionalProperties: true
+                            required:
+                            - revision
+                            - settings
+                        example:
+                            revision: ''
+                            settings:
+                                theme: dark
             responses:
-                "200":
+                '200':
                     description: Success
-                "401":
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    revision:
+                                        type: string
+                                    settings:
+                                        type: object
+                                        additionalProperties: true
+                                required:
+                                - revision
+                                - settings
+                            example:
+                                revision: ''
+                                settings: {}
+                '401':
                     content:
                         application/json:
                             schema:
@@ -7734,10 +7984,10 @@ paths:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: PUT /auth/cloud-settings/{app}
             tags:
-                - auth
+            - auth
             x-auth: user
     /auth/consent/{id}:
         get:
@@ -7750,7 +8000,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7785,7 +8035,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7809,7 +8059,7 @@ paths:
             operationId: getAuthEmailPreferences
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7838,7 +8088,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7868,7 +8118,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -7891,7 +8141,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -7914,7 +8164,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -7944,7 +8194,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -7973,7 +8223,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8002,7 +8252,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -8026,7 +8276,7 @@ paths:
             operationId: getAuthLoginApprovalsPending
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -8050,7 +8300,7 @@ paths:
             operationId: getAuthMinecraftAccount
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -8074,7 +8324,7 @@ paths:
             operationId: getAuthMinecraftCallback
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8097,7 +8347,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -8127,7 +8377,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -8157,7 +8407,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -8181,7 +8431,7 @@ paths:
             operationId: getAuthOauthCallback
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8204,7 +8454,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8227,7 +8477,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8250,7 +8500,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8267,7 +8517,7 @@ paths:
             operationId: getAuthPasskeyBridge
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8290,7 +8540,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8313,7 +8563,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -8344,7 +8594,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8361,7 +8611,7 @@ paths:
             operationId: getAuthPolicy
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8384,7 +8634,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8407,7 +8657,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -8429,16 +8679,21 @@ paths:
     /auth/profile:
         delete:
             operationId: deleteAuthProfile
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            additionalProperties: true
-                            type: object
             responses:
-                "200":
-                    description: Success
-                "401":
+                '200':
+                    description: Account deleted immediately
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    success:
+                                        type: boolean
+                                required:
+                                - success
+                            example:
+                                success: true
+                '401':
                     content:
                         application/json:
                             schema:
@@ -8450,18 +8705,70 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
+                '202':
+                    description: Deletion scheduled; signing in during the grace period cancels it
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    scheduled:
+                                        type: boolean
+                                    deleteAfter:
+                                        type: string
+                                        format: date-time
+                                    success:
+                                        type: boolean
+                                required:
+                                - scheduled
+                                - deleteAfter
+                                - success
+                            example:
+                                scheduled: true
+                                deleteAfter: '2026-02-01T12:00:00Z'
+                                success: true
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: DELETE /auth/profile
             tags:
-                - auth
+            - auth
             x-auth: user
         get:
             operationId: getAuthProfile
             responses:
-                "200":
-                    description: Success
-                "401":
+                '200':
+                    description: Current profile
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AccountProfile'
+                            example:
+                                uid: user-123
+                                displayName: Alice
+                                username: alice
+                                avatarUrl: null
+                                bannerUrl: null
+                                bio: null
+                                flairs: []
+                                showcaseGames: []
+                                showcaseBlocks: null
+                                recentGames: []
+                                createdAt: '2026-01-01T12:00:00Z'
+                                isAdmin: false
+                                isBanned: false
+                                discordId: null
+                                discordUsername: null
+                                discordAvatar: null
+                                steamId: null
+                                steamProfileUrl: null
+                                itchId: null
+                                itchUsername: null
+                                itchUrl: null
+                                twitchId: null
+                                twitchLogin: null
+                                twitchDisplayName: null
+                                twitchAvatarUrl: null
+                '401':
                     content:
                         application/json:
                             schema:
@@ -8474,23 +8781,85 @@ paths:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: GET /auth/profile
             tags:
-                - auth
+            - auth
             x-auth: user
         patch:
             operationId: patchAuthProfile
             requestBody:
+                required: true
                 content:
                     application/json:
                         schema:
-                            additionalProperties: true
                             type: object
+                            properties:
+                                displayName:
+                                    type: string
+                                    maxLength: 32
+                                username:
+                                    type: string
+                                bio:
+                                    type: string
+                                    maxLength: 300
+                                showcaseGames:
+                                    type: array
+                                    items:
+                                        type: object
+                                    maxItems: 6
+                                recentGames:
+                                    type: array
+                                    items:
+                                        type: object
+                                    maxItems: 3
+                                showcaseBlocks:
+                                    type: array
+                                    items:
+                                        type: object
+                                    maxItems: 20
+                                flairs:
+                                    type: array
+                                    items:
+                                        $ref: '#/components/schemas/AccountFlair'
+                                    description: Existing flairs can be reordered or hidden.
+                        example:
+                            displayName: Alice
+                            bio: Hello
             responses:
-                "200":
-                    description: Success
-                "401":
+                '200':
+                    description: Updated profile
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AccountProfile'
+                            example:
+                                uid: user-123
+                                displayName: Alice
+                                username: alice
+                                avatarUrl: null
+                                bannerUrl: null
+                                bio: Hello
+                                flairs: []
+                                showcaseGames: []
+                                showcaseBlocks: null
+                                recentGames: []
+                                createdAt: '2026-01-01T12:00:00Z'
+                                isAdmin: false
+                                isBanned: false
+                                discordId: null
+                                discordUsername: null
+                                discordAvatar: null
+                                steamId: null
+                                steamProfileUrl: null
+                                itchId: null
+                                itchUsername: null
+                                itchUrl: null
+                                twitchId: null
+                                twitchLogin: null
+                                twitchDisplayName: null
+                                twitchAvatarUrl: null
+                '401':
                     content:
                         application/json:
                             schema:
@@ -8502,11 +8871,17 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
+                '400':
+                    description: Invalid request
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: PATCH /auth/profile
             tags:
-                - auth
+            - auth
             x-auth: user
     /auth/qr/{id}/inspect:
         post:
@@ -8525,7 +8900,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -8555,7 +8930,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8571,24 +8946,45 @@ paths:
         post:
             operationId: postAuthRefresh
             requestBody:
+                required: true
                 content:
                     application/json:
                         schema:
-                            additionalProperties: true
                             type: object
+                            properties:
+                                refreshToken:
+                                    type: string
+                            required:
+                            - refreshToken
+                        example:
+                            refreshToken: refresh-token
             responses:
-                "200":
-                    description: Success
+                '200':
+                    description: Tokens refreshed
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AccountRefreshResponse'
+                            example:
+                                idToken: new-access-token
+                                refreshToken: new-refresh-token
+                                expiresIn: '3600'
                 default:
                     content:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
+                '400':
+                    description: Invalid request
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
             security: []
             summary: POST /auth/refresh
             tags:
-                - auth
+            - auth
             x-auth: public
     /auth/resend-code:
         post:
@@ -8601,7 +8997,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8616,16 +9012,22 @@ paths:
     /auth/sessions:
         delete:
             operationId: deleteAuthSessions
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            additionalProperties: true
-                            type: object
             responses:
-                "200":
-                    description: Success
-                "401":
+                '200':
+                    description: Other sessions revoked
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    revoked:
+                                        type: integer
+                                        format: int64
+                                required:
+                                - revoked
+                            example:
+                                revoked: 1
+                '401':
                     content:
                         application/json:
                             schema:
@@ -8638,17 +9040,41 @@ paths:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: DELETE /auth/sessions
             tags:
-                - auth
+            - auth
             x-auth: user
         get:
             operationId: getAuthSessions
             responses:
-                "200":
-                    description: Success
-                "401":
+                '200':
+                    description: Sessions for the current account
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    sessions:
+                                        type: array
+                                        items:
+                                            $ref: '#/components/schemas/AccountSession'
+                                required:
+                                - sessions
+                            example:
+                                sessions:
+                                -   id: session-id
+                                    client: password
+                                    device: Browser on Windows
+                                    computerName: ''
+                                    ip: 203.0.113.0/24
+                                    createdAt: '2026-01-01T12:00:00Z'
+                                    lastSeenAt: '2026-01-01T12:00:00Z'
+                                    revokedAt: null
+                                    active: true
+                                    current: true
+                                    launcherOnline: false
+                '401':
                     content:
                         application/json:
                             schema:
@@ -8661,10 +9087,10 @@ paths:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: GET /auth/sessions
             tags:
-                - auth
+            - auth
             x-auth: user
     /auth/sessions/{id}:
         delete:
@@ -8683,7 +9109,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -8713,7 +9139,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -8736,54 +9162,225 @@ paths:
         post:
             operationId: postAuthSignIn
             requestBody:
+                required: true
                 content:
                     application/json:
                         schema:
-                            additionalProperties: true
                             type: object
+                            properties:
+                                email:
+                                    type: string
+                                password:
+                                    type: string
+                                    maxLength: 128
+                                trustedDeviceId:
+                                    type: string
+                                trustedDeviceSecret:
+                                    type: string
+                            required:
+                            - email
+                            - password
+                        example:
+                            email: alice@example.com
+                            password: Passw0rd!x
             responses:
-                "200":
-                    description: Success
+                '200':
+                    description: Signed in
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AccountTokenResponse'
+                            example:
+                                uid: user-123
+                                email: alice@example.com
+                                idToken: access-token
+                                refreshToken: refresh-token
+                                expiresIn: '3600'
+                                profile:
+                                    uid: user-123
+                                    displayName: Alice
+                                    username: alice
+                                    avatarUrl: null
+                                    bannerUrl: null
+                                    bio: null
+                                    flairs: []
+                                    showcaseGames: []
+                                    showcaseBlocks: null
+                                    recentGames: []
+                                    createdAt: '2026-01-01T12:00:00Z'
+                                    isAdmin: false
+                                    isBanned: false
+                                    discordId: null
+                                    discordUsername: null
+                                    discordAvatar: null
+                                    steamId: null
+                                    steamProfileUrl: null
+                                    itchId: null
+                                    itchUsername: null
+                                    itchUrl: null
+                                    twitchId: null
+                                    twitchLogin: null
+                                    twitchDisplayName: null
+                                    twitchAvatarUrl: null
                 default:
                     content:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
+                '202':
+                    description: Approval from an enrolled mobile device is required
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    approvalRequired:
+                                        type: boolean
+                                    approvalId:
+                                        type: string
+                                    claimToken:
+                                        type: string
+                                    expiresAt:
+                                        type: string
+                                        format: date-time
+                                    device:
+                                        type: string
+                                required:
+                                - approvalRequired
+                                - approvalId
+                                - claimToken
+                                - expiresAt
+                                - device
+                            example:
+                                approvalRequired: true
+                                approvalId: approval-id
+                                claimToken: claim-token
+                                expiresAt: '2026-01-01T12:05:00Z'
+                                device: Browser on Windows
+                '400':
+                    description: Invalid request
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
             security: []
             summary: POST /auth/sign-in
             tags:
-                - auth
+            - auth
             x-auth: public
     /auth/sign-up:
         post:
             operationId: postAuthSignUp
             requestBody:
+                required: true
                 content:
                     application/json:
                         schema:
-                            additionalProperties: true
                             type: object
+                            properties:
+                                email:
+                                    type: string
+                                    format: email
+                                    maxLength: 320
+                                password:
+                                    type: string
+                                    minLength: 8
+                                    maxLength: 128
+                                displayName:
+                                    type: string
+                                    maxLength: 32
+                                username:
+                                    type: string
+                            required:
+                            - email
+                            - password
+                            - displayName
+                            - username
+                        example:
+                            email: alice@example.com
+                            password: Passw0rd!x
+                            displayName: Alice
+                            username: alice
             responses:
-                "200":
-                    description: Success
                 default:
                     content:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
+                '201':
+                    description: Account created and signed in
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AccountTokenResponse'
+                            example:
+                                uid: user-123
+                                email: alice@example.com
+                                idToken: access-token
+                                refreshToken: refresh-token
+                                expiresIn: '3600'
+                                profile:
+                                    uid: user-123
+                                    displayName: Alice
+                                    username: alice
+                                    avatarUrl: null
+                                    bannerUrl: null
+                                    bio: null
+                                    flairs: []
+                                    showcaseGames: []
+                                    showcaseBlocks: null
+                                    recentGames: []
+                                    createdAt: '2026-01-01T12:00:00Z'
+                                    isAdmin: false
+                                    isBanned: false
+                                    discordId: null
+                                    discordUsername: null
+                                    discordAvatar: null
+                                    steamId: null
+                                    steamProfileUrl: null
+                                    itchId: null
+                                    itchUsername: null
+                                    itchUrl: null
+                                    twitchId: null
+                                    twitchLogin: null
+                                    twitchDisplayName: null
+                                    twitchAvatarUrl: null
+                '202':
+                    description: Email confirmation required
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    confirmationRequired:
+                                        type: boolean
+                                    message:
+                                        type: string
+                                required:
+                                - confirmationRequired
+                                - message
+                            example:
+                                confirmationRequired: true
+                                message: Check your email, then sign in to finish creating your profile.
+                '400':
+                    description: Invalid request
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
             security: []
             summary: POST /auth/sign-up
             tags:
-                - auth
+            - auth
             x-auth: public
     /auth/steam/callback:
         get:
             operationId: getAuthSteamCallback
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8806,7 +9403,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -8830,7 +9427,7 @@ paths:
             operationId: getAuthSteamConnectCallback
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8853,7 +9450,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -8883,7 +9480,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -8899,9 +9496,20 @@ paths:
         get:
             operationId: getAuthTelemetry
             responses:
-                "200":
+                '200':
                     description: Success
-                "401":
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    enabled:
+                                        type: boolean
+                                required:
+                                - enabled
+                            example:
+                                enabled: true
+                '401':
                     content:
                         application/json:
                             schema:
@@ -8914,23 +9522,41 @@ paths:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: GET /auth/telemetry
             tags:
-                - auth
+            - auth
             x-auth: user
         put:
             operationId: putAuthTelemetry
             requestBody:
+                required: true
                 content:
                     application/json:
                         schema:
-                            additionalProperties: true
                             type: object
+                            properties:
+                                enabled:
+                                    type: boolean
+                            required:
+                            - enabled
+                        example:
+                            enabled: false
             responses:
-                "200":
+                '200':
                     description: Success
-                "401":
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    enabled:
+                                        type: boolean
+                                required:
+                                - enabled
+                            example:
+                                enabled: true
+                '401':
                     content:
                         application/json:
                             schema:
@@ -8943,10 +9569,10 @@ paths:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: PUT /auth/telemetry
             tags:
-                - auth
+            - auth
             x-auth: user
     /auth/twitch/connect:
         delete:
@@ -8959,7 +9585,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -8983,7 +9609,7 @@ paths:
             operationId: getAuthTwitchConnectCallback
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9006,7 +9632,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -9030,7 +9656,7 @@ paths:
             operationId: getAuthTwitchConnection
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -9060,7 +9686,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -9090,7 +9716,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9107,7 +9733,7 @@ paths:
             operationId: getAuthWaitlist
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -9137,7 +9763,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -9172,7 +9798,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -9196,7 +9822,7 @@ paths:
             operationId: getCollections
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9219,7 +9845,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9242,7 +9868,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9259,7 +9885,7 @@ paths:
             operationId: getEmailUnsubscribe
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9281,7 +9907,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9298,7 +9924,7 @@ paths:
             operationId: getEvents
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9315,7 +9941,7 @@ paths:
             operationId: getFeatured
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -9346,7 +9972,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9362,13 +9988,23 @@ paths:
         post:
             operationId: postGames
             requestBody:
+                required: true
                 content:
                     application/json:
                         schema:
-                            additionalProperties: true
                             type: object
+                            properties:
+                                name:
+                                    type: string
+                                gameName:
+                                    type: string
+                                steamId:
+                                    type: string
+                        example:
+                            name: Hades
+                            steamId: '1145360'
             responses:
-                "200":
+                '200':
                     description: Success
                 default:
                     content:
@@ -9379,7 +10015,7 @@ paths:
             security: []
             summary: POST /games
             tags:
-                - games
+            - games
             x-auth: public
     /games/{id}/account-requirements:
         get:
@@ -9392,7 +10028,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9415,7 +10051,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9438,7 +10074,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9461,7 +10097,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9484,7 +10120,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9507,7 +10143,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9530,7 +10166,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9553,7 +10189,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9576,7 +10212,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9599,7 +10235,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9622,7 +10258,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9645,7 +10281,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9673,7 +10309,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9696,7 +10332,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9719,7 +10355,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9742,7 +10378,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9765,7 +10401,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9781,14 +10417,73 @@ paths:
         post:
             operationId: postGamesBulk
             requestBody:
+                required: true
                 content:
                     application/json:
                         schema:
-                            additionalProperties: true
                             type: object
+                            properties:
+                                names:
+                                    type: array
+                                    items:
+                                        type: string
+                                ids:
+                                    type: array
+                                    items:
+                                        type: string
+                                items:
+                                    type: array
+                                    items:
+                                        type: object
+                                        properties:
+                                            name:
+                                                type: string
+                                            steamId:
+                                                type: string
+                                        required:
+                                        - name
+                                        - steamId
+                        example:
+                            names:
+                            - Hades
+                            items:
+                            -   name: Hades
+                                steamId: '1145360'
             responses:
-                "200":
+                '200':
                     description: Success
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    games:
+                                        type: array
+                                        items:
+                                            type: object
+                                    missing:
+                                        type: array
+                                        items:
+                                            type: string
+                                    matches:
+                                        type: array
+                                        items:
+                                            type: object
+                                            properties:
+                                                name:
+                                                    type: string
+                                                steamId:
+                                                    type: string
+                                                gameId:
+                                                    type: string
+                                    count:
+                                        type: integer
+                            example:
+                                games: []
+                                missing:
+                                - Hades
+                                matches: []
+                                count: 0
                 default:
                     content:
                         application/json:
@@ -9798,14 +10493,14 @@ paths:
             security: []
             summary: POST /games/bulk
             tags:
-                - games
+            - games
             x-auth: public
     /games/list:
         get:
             operationId: getGamesList
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9828,7 +10523,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -9864,7 +10559,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -9894,7 +10589,7 @@ paths:
             operationId: getGamesUpdates
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9911,7 +10606,7 @@ paths:
             operationId: getGenreSpotlight
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9927,8 +10622,21 @@ paths:
         get:
             operationId: getHealth
             responses:
-                "200":
-                    description: Success
+                '200':
+                    description: Alive
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status:
+                                        type: string
+                                    ts:
+                                        type: integer
+                                        description: Unix milliseconds
+                            example:
+                                status: ok
+                                ts: 1798113600000
                 default:
                     content:
                         application/json:
@@ -9938,7 +10646,7 @@ paths:
             security: []
             summary: GET /health
             tags:
-                - health
+            - health
             x-auth: public
     /invites/accept:
         post:
@@ -9951,7 +10659,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9974,7 +10682,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -9997,7 +10705,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -10027,7 +10735,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10050,7 +10758,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10073,7 +10781,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10090,7 +10798,7 @@ paths:
             operationId: getKnowledgeProviders
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10113,7 +10821,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10136,7 +10844,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10161,7 +10869,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10178,7 +10886,7 @@ paths:
             operationId: getLibrary
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -10214,7 +10922,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -10244,7 +10952,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -10268,7 +10976,7 @@ paths:
             operationId: getLiveUpdates
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10291,7 +10999,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10307,8 +11015,21 @@ paths:
         get:
             operationId: getLivez
             responses:
-                "200":
-                    description: Success
+                '200':
+                    description: Alive
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status:
+                                        type: string
+                                    ts:
+                                        type: integer
+                                        description: Unix milliseconds
+                            example:
+                                status: ok
+                                ts: 1798113600000
                 default:
                     content:
                         application/json:
@@ -10318,7 +11039,7 @@ paths:
             security: []
             summary: GET /livez
             tags:
-                - livez
+            - livez
             x-auth: public
     /lobby/invite:
         post:
@@ -10331,7 +11052,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -10361,7 +11082,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10378,7 +11099,7 @@ paths:
             operationId: getNewReleases
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10395,7 +11116,7 @@ paths:
             operationId: getOnSale
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10418,7 +11139,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -10448,7 +11169,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -10478,7 +11199,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10494,18 +11215,38 @@ paths:
         get:
             operationId: getReadyz
             responses:
-                "200":
-                    description: Success
+                '200':
+                    description: Ready
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status:
+                                        type: string
+                            example:
+                                status: ready
                 default:
                     content:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
+                '503':
+                    description: The process is not ready or the database ping failed.
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status:
+                                        type: string
+                            example:
+                                status: not_ready
             security: []
             summary: GET /readyz
             tags:
-                - readyz
+            - readyz
             x-auth: public
     /releases:
         get:
@@ -10605,7 +11346,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "302":
                     description: To the file
                 default:
@@ -10630,7 +11371,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "302":
                     description: To the file
                 default:
@@ -10682,7 +11423,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10705,7 +11446,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10728,7 +11469,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10745,7 +11486,7 @@ paths:
             operationId: getSaves
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -10781,7 +11522,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -10810,7 +11551,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -10833,15 +11574,20 @@ paths:
         get:
             operationId: getSavesGameIdDownload
             parameters:
-                - in: path
-                  name: gameId
-                  required: true
-                  schema:
+            -   in: path
+                name: gameId
+                required: true
+                schema:
                     type: string
             responses:
-                "200":
-                    description: Success
-                "401":
+                '200':
+                    description: ZIP archive
+                    content:
+                        application/zip:
+                            schema:
+                                type: string
+                                format: binary
+                '401':
                     content:
                         application/json:
                             schema:
@@ -10854,30 +11600,49 @@ paths:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: GET /saves/{gameId}/download
             tags:
-                - saves
+            - saves
             x-auth: user
     /saves/{gameId}/upload:
         post:
             operationId: postSavesGameIdUpload
             parameters:
-                - in: path
-                  name: gameId
-                  required: true
-                  schema:
+            -   in: path
+                name: gameId
+                required: true
+                schema:
+                    type: string
+            -   name: X-Game-Name
+                in: header
+                required: false
+                schema:
+                    type: string
+            -   name: X-Device-Name
+                in: header
+                required: false
+                schema:
+                    type: string
+            -   name: X-Emulator
+                in: header
+                required: false
+                schema:
+                    type: string
+            -   name: X-Local-Modified-At
+                in: header
+                required: false
+                schema:
                     type: string
             requestBody:
+                required: true
                 content:
-                    application/json:
+                    application/zip:
                         schema:
-                            additionalProperties: true
-                            type: object
+                            type: string
+                            format: binary
             responses:
-                "200":
-                    description: Success
-                "401":
+                '401':
                     content:
                         application/json:
                             schema:
@@ -10889,18 +11654,20 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
+                '201':
+                    description: Stored save metadata.
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: POST /saves/{gameId}/upload
             tags:
-                - saves
+            - saves
             x-auth: user
     /search:
         get:
             operationId: getSearch
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -10916,9 +11683,24 @@ paths:
         get:
             operationId: getSettings
             responses:
-                "200":
+                '200':
                     description: Success
-                "401":
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    enabled:
+                                        type: boolean
+                                    conflictMode:
+                                        type: string
+                                        enum:
+                                        - ask
+                                        - prefer_cloud
+                                        - prefer_local
+                                    autoUpload:
+                                        type: boolean
+                '401':
                     content:
                         application/json:
                             schema:
@@ -10931,23 +11713,53 @@ paths:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: GET /settings
             tags:
-                - settings
+            - settings
             x-auth: user
         put:
             operationId: putSettings
             requestBody:
+                required: true
                 content:
                     application/json:
                         schema:
-                            additionalProperties: true
                             type: object
+                            properties:
+                                enabled:
+                                    type: boolean
+                                conflictMode:
+                                    type: string
+                                    enum:
+                                    - ask
+                                    - prefer_cloud
+                                    - prefer_local
+                                autoUpload:
+                                    type: boolean
+                        example:
+                            enabled: true
+                            conflictMode: ask
+                            autoUpload: true
             responses:
-                "200":
+                '200':
                     description: Success
-                "401":
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    enabled:
+                                        type: boolean
+                                    conflictMode:
+                                        type: string
+                                        enum:
+                                        - ask
+                                        - prefer_cloud
+                                        - prefer_local
+                                    autoUpload:
+                                        type: boolean
+                '401':
                     content:
                         application/json:
                             schema:
@@ -10960,19 +11772,19 @@ paths:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: PUT /settings
             tags:
-                - settings
+            - settings
             x-auth: user
     /settings/{gameId}:
         delete:
             operationId: deleteSettingsGameId
             parameters:
-                - in: path
-                  name: gameId
-                  required: true
-                  schema:
+            -   in: path
+                name: gameId
+                required: true
+                schema:
                     type: string
             requestBody:
                 content:
@@ -10981,9 +11793,18 @@ paths:
                             additionalProperties: true
                             type: object
             responses:
-                "200":
+                '200':
                     description: Success
-                "401":
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    success:
+                                        type: boolean
+                                    reverted:
+                                        type: boolean
+                '401':
                     content:
                         application/json:
                             schema:
@@ -10996,23 +11817,40 @@ paths:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: DELETE /settings/{gameId}
             tags:
-                - settings
+            - settings
             x-auth: user
         get:
             operationId: getSettingsGameId
             parameters:
-                - in: path
-                  name: gameId
-                  required: true
-                  schema:
+            -   in: path
+                name: gameId
+                required: true
+                schema:
                     type: string
             responses:
-                "200":
+                '200':
                     description: Success
-                "401":
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    enabled:
+                                        type: boolean
+                                    conflictMode:
+                                        type: string
+                                        enum:
+                                        - ask
+                                        - prefer_cloud
+                                        - prefer_local
+                                    autoUpload:
+                                        type: boolean
+                                    hasOverride:
+                                        type: boolean
+                '401':
                     content:
                         application/json:
                             schema:
@@ -11025,29 +11863,61 @@ paths:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: GET /settings/{gameId}
             tags:
-                - settings
+            - settings
             x-auth: user
         put:
             operationId: putSettingsGameId
             parameters:
-                - in: path
-                  name: gameId
-                  required: true
-                  schema:
+            -   in: path
+                name: gameId
+                required: true
+                schema:
                     type: string
             requestBody:
+                required: true
                 content:
                     application/json:
                         schema:
-                            additionalProperties: true
                             type: object
+                            properties:
+                                enabled:
+                                    type: boolean
+                                conflictMode:
+                                    type: string
+                                    enum:
+                                    - ask
+                                    - prefer_cloud
+                                    - prefer_local
+                                autoUpload:
+                                    type: boolean
+                        example:
+                            enabled: true
+                            conflictMode: ask
+                            autoUpload: true
             responses:
-                "200":
+                '200':
                     description: Success
-                "401":
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    enabled:
+                                        type: boolean
+                                    conflictMode:
+                                        type: string
+                                        enum:
+                                        - ask
+                                        - prefer_cloud
+                                        - prefer_local
+                                    autoUpload:
+                                        type: boolean
+                                    hasOverride:
+                                        type: boolean
+                '401':
                     content:
                         application/json:
                             schema:
@@ -11060,17 +11930,17 @@ paths:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: PUT /settings/{gameId}
             tags:
-                - settings
+            - settings
             x-auth: user
     /social/chat/groups:
         get:
             operationId: getSocialChatGroups
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11099,7 +11969,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11129,7 +11999,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11170,7 +12040,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11210,7 +12080,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11240,7 +12110,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11270,7 +12140,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11300,7 +12170,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11330,7 +12200,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11360,7 +12230,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11396,7 +12266,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11420,7 +12290,7 @@ paths:
             operationId: getSocialDmSync
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11444,7 +12314,7 @@ paths:
             operationId: getSocialFriends
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11480,7 +12350,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11510,7 +12380,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11534,7 +12404,7 @@ paths:
             operationId: getSocialFriendsPending
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11564,7 +12434,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11594,7 +12464,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11631,7 +12501,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11667,7 +12537,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11703,7 +12573,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11733,7 +12603,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11762,7 +12632,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11791,7 +12661,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11821,7 +12691,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11845,7 +12715,7 @@ paths:
             operationId: getSocialGameSessionsInbox
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11869,7 +12739,7 @@ paths:
             operationId: getSocialGifs
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11899,7 +12769,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11923,7 +12793,7 @@ paths:
             operationId: getSocialInvites
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11953,7 +12823,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -11983,7 +12853,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12013,7 +12883,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12043,7 +12913,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12073,7 +12943,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12109,7 +12979,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12144,7 +13014,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12180,7 +13050,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12210,7 +13080,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12234,7 +13104,7 @@ paths:
             operationId: getSocialSearch
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12264,7 +13134,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12287,7 +13157,7 @@ paths:
             operationId: getSocialSquad
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12316,7 +13186,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12345,7 +13215,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12375,7 +13245,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12405,7 +13275,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12429,7 +13299,7 @@ paths:
             operationId: getSocialSquadInvites
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12465,7 +13335,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12501,7 +13371,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12525,7 +13395,7 @@ paths:
             operationId: getSocialWs
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12549,7 +13419,7 @@ paths:
             operationId: getSubscriptionXboxGamepass
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -12565,15 +13435,60 @@ paths:
         post:
             operationId: postSync
             requestBody:
+                required: true
                 content:
                     application/json:
                         schema:
-                            additionalProperties: true
                             type: object
+                            properties:
+                                gameId:
+                                    type: string
+                                gameName:
+                                    type: string
+                                totalSeconds:
+                                    type: number
+                                    minimum: 0
+                                lastPlayed:
+                                    type: string
+                                    format: date-time
+                                session:
+                                    type: object
+                                    properties:
+                                        id:
+                                            type: string
+                                        start:
+                                            type: string
+                                            format: date-time
+                                        duration:
+                                            type: number
+                                            minimum: 0
+                            required:
+                            - gameId
+                        example:
+                            gameId: game-123
+                            gameName: Hades
+                            totalSeconds: 3600
+                            lastPlayed: '2026-12-24T12:00:00Z'
+                            session:
+                                id: session-1
+                                start: '2026-12-24T11:00:00Z'
+                                duration: 3600
             responses:
-                "200":
+                '200':
                     description: Success
-                "401":
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    ok:
+                                        type: boolean
+                                    sessionId:
+                                        type: string
+                            example:
+                                ok: true
+                                sessionId: example-session-id
+                '401':
                     content:
                         application/json:
                             schema:
@@ -12586,10 +13501,10 @@ paths:
                                 $ref: '#/components/schemas/Error'
                     description: Error envelope
             security:
-                - bearerAuth: []
+            -   bearerAuth: []
             summary: POST /sync
             tags:
-                - sync
+            - sync
             x-auth: user
     /telemetry:
         post:
@@ -12602,7 +13517,7 @@ paths:
                             type: object
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:
@@ -12619,7 +13534,7 @@ paths:
             operationId: getTotals
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12649,7 +13564,7 @@ paths:
                     type: string
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 "401":
                     content:
                         application/json:
@@ -12673,7 +13588,7 @@ paths:
             operationId: getTrending
             responses:
                 "200":
-                    description: Success
+                    description: "Generated placeholder; actual success status and body have not been verified in this reference."
                 default:
                     content:
                         application/json:

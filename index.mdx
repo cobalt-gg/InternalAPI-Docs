@@ -7,13 +7,15 @@ Cobalt Backend is a Go modular monolith. One server process composes the HTTP AP
 
 This site describes the backend, not the launcher application. It is a snapshot of backend commit `0c9fa9102b980e4df68ce8486082e8a7e1e692b1`. Update it when behavior or the API contract changes.
 
-## Start here
+## Explore the backend
 
-- [System architecture](/architecture/system) explains the components and request path.
-- [Identity and authorization](/architecture/identity) explains tokens, sessions, and staff access.
-- [Data and jobs](/architecture/data-and-jobs) explains storage, migrations, and asynchronous work.
-- [Product domains](/architecture/domains) maps the features and their dependencies.
-- [Operations](/operations/runbook) covers local setup, health, and troubleshooting.
-- [API overview](/api-overview) explains the contract and its limits. The API reference contains the generated route inventory.
+<Columns cols={2}>
+  <Card title="Architecture" icon="diagram-project" href="/architecture/system">Follow a request through the service and its dependencies.</Card>
+  <Card title="API guides" icon="code" href="/api-overview">Find authentication, payloads, responses, and examples.</Card>
+  <Card title="Run the service" icon="terminal" href="/operations/runbook">Set up, monitor, and troubleshoot the backend.</Card>
+  <Card title="Data and jobs" icon="database" href="/architecture/data-and-jobs">Understand persistence, object storage, and background work.</Card>
+</Columns>
+
+The **API reference** tab lists every operation in the checked-in OpenAPI snapshot. The guides contain additional handler-verified details. Some operations still have generic schemas: see [API contract](/api-overview) for coverage limits.
 
 The documentation repository is public. Do not put credentials, production data, access tokens, or private customer information in these pages.

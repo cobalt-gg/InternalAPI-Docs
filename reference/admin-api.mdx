@@ -1,0 +1,161 @@
+---
+title: "Admin and release API"
+description: "Staff permissions, admin routes, and the release publishing workflow."
+---
+
+This reference describes the checked-in backend handlers and tests. Versioned staff routes use the prefix `/api/v1/admin`. Route placeholders are identifiers, not literal braces. The legacy paths in the inventory are separate routes.
+
+## Authentication and permissions
+
+Send `Authorization: Bearer <token>`. Versioned routes require an authenticated staff role and the permission shown below. An unauthenticated request returns `401`; a caller without the required permission returns `403`. The role guard records mutations, denials, and audit reads. Successful release upload parts are excluded from the audit trail.
+
+`owner` has every permission. `admin` has every permission except `roles.write`. `viewer` has read permissions except `audit.read`. `operator` adds catalog, artwork, waitlist, jobs, launcher, blog, knowledge, releases and requests writes; `support` adds accounts, flairs, waitlist, invites and requests writes and audit read. Bootstrap admin UIDs resolve as owners. `GET /api/v1/admin/me` returns `200` with `uid`, `role`, and `permissions`.
+
+For versioned operations marked **reason**, provide `X-Admin-Reason` or the `reason` query parameter with at least eight characters after trimming; missing or short reasons return `400`. The header takes precedence. Legacy `/admin` routes use the older administrator check and do not apply the versioned role guard, reason requirement, or audit trail. Role promotion actions on the versioned API additionally require `roles.write`.
+
+## Accounts
+
+`GET /api/v1/admin/accounts` accepts `q`, `limit`, and `offset`; the default limit is 50 and maximum is 200. It returns `200` with `users`, `total`, `limit`, and `offset`. Each listed user includes `uid`, `displayName`, `username`, `avatarUrl`, `isAdmin`, `isBanned`, `createdAt`, and flair IDs in `flairs`. The search matches username or display name.
+
+`GET /accounts/{uid}` and `PATCH /accounts/{uid}` return `200` with the user record. The record adds `emailAvailable`, optionally `email`, and, when role lookup succeeds, `role`. PATCH accepts `displayName`, `username`, and `email`; at least one must be supplied. Email administration may return `501` if the identity provider does not support it. Missing users return `404`; invalid updates return `400`.
+
+`POST /accounts/{uid}/actions/{action}` accepts `ban`, `unban`, `make-admin`, or `revoke-admin`; it returns the account profile on `200`. It requires a reason. You cannot ban yourself or revoke your own administrator status. `DELETE /accounts/{uid}` requires a reason and returns `200` with `{"success":true}`; self-deletion is rejected. `PUT /accounts/{uid}/role` requires `roles.write`, a reason, and JSON `{"role":"operator"}`. Valid roles are `owner`, `admin`, `operator`, `support`, `viewer`, or the empty string to remove the role. You cannot change your own role. The response is the updated user record.
+
+```bash
+curl "$BASE_URL/api/v1/admin/accounts/alice/role" \
+  -X PUT -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" -H "X-Admin-Reason: Support assignment" \
+  -d '{"role":"support"}'
+```
+
+`GET /staff` returns `200` with `staff` and `roles`. `GET /waitlist` accepts `status` and `q`, plus pagination, and returns `entries`, `total`, `limit`, `offset`, `status`, `summary`, and `emailConfigured`. Removing a waitlist entry returns `200` with `removed`; approval can return `503` when mail is unavailable.
+
+## Admin route inventory
+
+Paths in the versioned column are relative to `/api/v1/admin`. A dash means no legacy route. The permission and reason columns apply to the versioned route. The inventory covers `internal/admin/routes.go`; other domain packages can register additional staff routes. The table is an operation index, not a complete schema: consult the handler and tests for payloads and status codes not detailed on this page.
+
+| Method | Versioned path | Legacy path | Permission | Reason |
+| --- | --- | --- | --- | --- |
+| `GET` | `/accounts` | `/admin/users` | `accounts.read` | ? |
+| `GET` | `/accounts/{uid}` | `/admin/users/{uid}` | `accounts.read` | ? |
+| `PATCH` | `/accounts/{uid}` | `/admin/users/{uid}` | `accounts.write` | ? |
+| `POST` | `/accounts/{uid}/actions/{action}` | `/admin/users/{uid}/{action}` | `accounts.write` | Yes |
+| `DELETE` | `/accounts/{uid}` | `/admin/users/{uid}` | `accounts.delete` | Yes |
+| `PUT` | `/accounts/{uid}/role` | ? | `roles.write` | Yes |
+| `GET` | `/staff` | ? | `accounts.read` | ? |
+| `GET` | `/me` | ? | `system.read` | ? |
+| `GET` | `/flairs` | `/admin/flairs` | `flairs.read` | ? |
+| `POST` | `/flairs` | `/admin/flairs` | `flairs.write` | ? |
+| `POST` | `/flairs/grant` | `/admin/flairs/grant` | `flairs.write` | ? |
+| `POST` | `/flairs/revoke` | `/admin/flairs/revoke` | `flairs.write` | Yes |
+| `POST` | `/flairs/auto` | `/admin/flairs/auto` | `flairs.write` | ? |
+| `PATCH` | `/flairs/{id}` | `/admin/flairs/{id}` | `flairs.write` | ? |
+| `DELETE` | `/flairs/{id}` | `/admin/flairs/{id}` | `flairs.write` | Yes |
+| `GET` | `/flairs/{id}/holders` | `/admin/flairs/{id}/holders` | `flairs.read` | ? |
+| `POST` | `/accounts/{uid}/flairs` | `/admin/users/{uid}/flairs` | `flairs.write` | ? |
+| `GET` | `/games` | `/admin/games` | `catalog.read` | ? |
+| `GET` | `/games/{id}` | ? | `catalog.read` | ? |
+| `POST` | `/games/index` | `/admin/games` | `catalog.write` | ? |
+| `DELETE` | `/games` | `/admin/games` | `catalog.purge` | Yes |
+| `PATCH` | `/games/{id}` | `/admin/games/{id}` | `catalog.write` | ? |
+| `DELETE` | `/games/{id}` | `/admin/games/{id}` | `catalog.write` | Yes |
+| `POST` | `/games/{id}/refresh` | `/admin/games/{id}/reindex` | `catalog.write` | ? |
+| `GET` | `/games/{id}/metadata` | `/admin/games/{id}/metadata` | `catalog.read` | ? |
+| `PATCH` | `/games/{id}/metadata` | `/admin/games/{id}/metadata` | `catalog.write` | ? |
+| `GET` | `/catalog/coverage` | `/admin/catalog/coverage` | `catalog.read` | ? |
+| `GET` | `/featured` | `/admin/discover/featured` | `catalog.read` | ? |
+| `POST` | `/featured` | `/admin/discover/featured` | `catalog.write` | ? |
+| `PATCH` | `/featured/{id}` | `/admin/discover/featured/{id}` | `catalog.write` | ? |
+| `DELETE` | `/featured/{id}` | `/admin/discover/featured/{id}` | `catalog.write` | ? |
+| `GET` | `/providers` | ? | `catalog.read` | ? |
+| `GET` | `/indexers` | ? | `catalog.read` | ? |
+| `POST` | `/indexers/{name}/{action}` | ? | `catalog.write` | ? |
+| `GET` | `/catalog/matches` | ? | `catalog.read` | ? |
+| `POST` | `/catalog/matches/{id}` | ? | `catalog.write` | ? |
+| `GET` | `/artwork` | `/admin/art-queue` | `catalog.read` | ? |
+| `POST` | `/artwork/{id}/retry` | ? | `artwork.write` | ? |
+| `PUT` | `/games/{id}/art/{type}` | `/admin/games/{id}/art/{type}` | `artwork.write` | ? |
+| `DELETE` | `/games/{id}/art/{type}` | `/admin/games/{id}/art/{type}` | `artwork.write` | Yes |
+| `GET` | `/waitlist` | `/admin/waitlist` | `waitlist.read` | ? |
+| `POST` | `/waitlist/{uid}/approve` | `/admin/waitlist/{uid}/approve` | `waitlist.write` | ? |
+| `DELETE` | `/waitlist/{uid}` | ? | `waitlist.write` | Yes |
+| `GET` | `/requests` | ? | `requests.read` | ? |
+| `POST` | `/requests/built` | ? | `requests.write` | ? |
+| `POST` | `/requests/{id}/close` | ? | `requests.write` | ? |
+| `DELETE` | `/requests/{id}` | ? | `requests.write` | Yes |
+| `GET` | `/emails/campaigns` | ? | `emails.send` | ? |
+| `POST` | `/emails/campaigns` | ? | `emails.send` | ? |
+| `POST` | `/emails/campaigns/test` | ? | `emails.send` | ? |
+| `POST` | `/accounts/{uid}/check-in` | ? | `accounts.write` | ? |
+| `GET` | `/configuration` | `/admin/settings` | `config.read` | ? |
+| `PATCH` | `/configuration` | `/admin/settings` | `config.write` | ? |
+| `GET` | `/overview` | ? | `system.read` | ? |
+| `GET` | `/health` | ? | `system.read` | ? |
+| `GET` | `/metrics` | ? | `system.read` | ? |
+| `GET` | `/activity` | ? | `audit.read` | ? |
+| `GET` | `/diagnostics` | ? | `system.read` | ? |
+| `GET` | `/realtime` | ? | `system.read` | ? |
+| `GET` | `/storage` | ? | `system.read` | ? |
+| `GET` | `/jobs` | ? | `jobs.read` | ? |
+| `GET` | `/jobs/{id}` | ? | `jobs.read` | ? |
+| `POST` | `/jobs/{id}/retry` | ? | `jobs.write` | ? |
+| `POST` | `/jobs/{id}/cancel` | ? | `jobs.write` | Yes |
+| `POST` | `/jobs/run/{name}` | ? | `jobs.write` | ? |
+| `GET` | `/audit` | ? | `audit.read` | ? |
+
+## Release administration
+
+All paths in this section use `/api/v1/admin/releases`. Read operations require `releases.read`; mutations require `releases.write`. `GET /` accepts `status` (`draft`, `published`, or `withdrawn`), `limit` and `offset` (default 100, maximum 200). It returns `200` with `releases`, filtered `total`, `counts` by status, `storage` and `launcherFeed`. `GET /{id}` returns a staff release or `404`.
+
+`POST /` creates a draft and returns `200`; `PATCH /{id}` updates the supplied fields and returns `200`. Their JSON fields are `version`, `channel`, `title`, `summary`, `changes`, `requirements`, `staffNotes`, and `resetLibrary`. Creation requires `version`. A channel defaults to `stable` for an unlabelled version and `preview` for a labelled version; labelled versions cannot use `stable`. Each change has `kind` (`added`, `improved`, `fixed`, `removed`, `security`, or `known`) and `text`. The title, summary, requirements, and staff notes limits are 120, 2000, 1000, and 5000 characters respectively. Duplicate versions return `409`. A version can change only on a draft without files, uploads, or a pack.
+
+```bash
+curl "$BASE_URL/api/v1/admin/releases" -X POST \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"version":"2026.4.0","title":"Launcher update","changes":[{"kind":"fixed","text":"Overlay closes correctly"}]}'
+```
+
+A staff release contains `id`, `version`, `channel`, `title`, `summary`, `changes`, `requirements`, `resetLibrary`, `small`, `latestFor`, `files`, `status`, `staffNotes`, `withdrawReason`, `uploads`, `createdBy`, `updatedBy`, `createdAt`, and `updatedAt`. `publishedAt`, `withdrawnAt`, and `pack` may be omitted. File objects include `id`, `kind`, `platform`, `arch`, `fileName`, `size`, `sha512`, `url`, `createdAt`, and staff fields `verified`, `active`, `downloads`, and `createdBy`; `label`, `downloadUrl`, and `update` can be omitted.
+
+| Method and path | Behavior and success response |
+| --- | --- |
+| `POST /{id}/publish` | Publish a draft or republish a withdrawn release; `200` staff release. A normal release needs a setup; a small release must pass pack checks. A summary or at least one change is also required. Already published or missing required content returns `409`. |
+| `POST /{id}/withdraw` | Requires a reason; `200` staff release with `status` and `withdrawReason`. A withdrawn release is hidden from public routes. |
+| `DELETE /{id}` | Requires a reason; `200` success object. Published releases cannot be deleted (`409`). Stored files are queued for removal. |
+| `DELETE /files/{id}` | Requires a reason; `200` success object. Release files can only be deleted from drafts; active installers cannot be deleted (`409`). |
+| `GET /installers` | `200` object with `installers` and `uploads`. |
+| `POST /installers/{id}/activate` | Activate an installer; `200` file object. |
+| `PUT /{id}/pack` | Replace a draft's provider-file pack; `200` staff release. |
+| `DELETE /{id}/pack` | Remove a draft's pack; `200` staff release. |
+
+A pack is a JSON document with `kind: "cobalt-files"`, `index`, `signature`, and `files`. The index is a JSON string with `schema`, `version`, `contract`, and a `files` map of entries with `sha256` and `size`; the outer `files` map contains file text. The backend validates its structure, sizes, digests, and matching version, but does not verify who signed it. Generate the document on the release computer with `cobalt-release files`. Pack requests are limited to 8 MiB, and packs can only change on drafts. Do not construct a signature example from placeholders.
+
+### Upload a release file
+
+Start with `POST /uploads` and JSON fields `kind`, `platform`, `arch`, `fileName`, `size`, optional `label`, and `releaseId` for a `setup` or `archive`. An `installer` does not belong to one release and must omit `releaseId`. Kinds are `setup`, `archive`, and `installer`; Windows archives are rejected. Supported targets are Windows, macOS, and Linux with `x64` or `arm64`. The filename must match the target's allowed extension; archives use `.cobalt`. Size must be positive and at most 4 GiB. Unavailable storage returns `503`; oversized files return `413`.
+
+```json
+{"releaseId":"RELEASE_ID","kind":"setup","platform":"windows","arch":"x64","fileName":"Cobalt Setup.exe","size":123456}
+```
+
+A successful start returns `200` and an upload object with `id`, `kind`, `platform`, `arch`, `fileName`, `size`, `partSize`, `parts`, `nextPart`, `received`, `createdBy`, and `updatedAt`; `releaseId` and `label` may be omitted. Use `GET /uploads/{id}` to resume. Send raw bytes with `PUT /uploads/{id}/parts/{part}`, starting at `nextPart` and in order. Each part is `partSize` bytes except the last; resending an accepted part is safe. Out-of-order parts return `409`, invalid part data or length returns `400`, and storage failure can return `503`. Part size is 5 MiB.
+
+`POST /uploads/{id}/complete` returns `200` with the file after all parts arrive; incomplete uploads return `409`. `DELETE /uploads/{id}` cancels the upload and returns `200` success. Completed or cancelled upload IDs return `404` on lookup. Setup payload metadata, when present, is checked against the release version and target. A setup without the Cobalt payload can be downloadable but is not verified for the launcher feed.
+
+## Public release routes
+
+These routes do not use the admin prefix. Public release objects omit staff-only fields. Only published releases are visible.
+
+| Method and path | Behavior |
+| --- | --- |
+| `GET /releases` | `200` with `releases`, `total`, `latest` and `installers`. Accepts `channel`, `limit`, `offset`; default limit 50, maximum 100. `latest` is computed before channel filtering. |
+| `GET /releases/{version}` | `200` public release; unavailable or withdrawn versions return `404`. |
+| `GET /releases/latest/{target}` | `200` manifest, optionally filtered by `channel`. Invalid target or channel returns `400`; no build returns `404`. |
+| `GET /releases/download/{target}` | `302` redirect to the active installer, or newest setup if no installer exists. A published setup is required. |
+| `GET /releases/{version}/download/{target}` | `302` redirect to that version's setup; unavailable version or build returns `404`. |
+
+A manifest contains `schema`, `artifact`, `version`, `platform`, `architecture`, `url`, `size`, and `sha512`. The API sets `Cache-Control: public, max-age=60` on public list, detail and latest responses. `channel` accepts `stable` or `preview`; without it latest selection prefers stable when available.
+
+## Coverage limits
+
+This page inventories routes owned by the admin package and describes account and release workflows in more detail. It does not enumerate complete request and response schemas, validation rules, or all failure statuses for every admin operation, other domain-owned staff routes, and all small-release pack constraints. Consult the corresponding backend handler and tests before integrating those operations. HTTP examples show request shapes and require a configured server and valid staff token.

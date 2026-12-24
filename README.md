@@ -4,7 +4,7 @@ Mintlify documentation for the Cobalt backend. The architecture guides and `open
 
 ## Update
 
-After a backend change, review the relevant guides, regenerate the backend OpenAPI contract with `go test ./internal/app -run OpenAPI -update`, copy `api/openapi.yaml` here, and update the snapshot commit in the introduction and this file. The generated contract does not yet describe every request or response body.
+After a backend change, review the relevant guides, regenerate the backend OpenAPI contract with `go test ./internal/app -run OpenAPI -update`, compare `api/openapi.yaml` with this repository's enriched `openapi.yaml`, preserve and review the documentation-side additions, and update the snapshot commit in the introduction and this file. The generated contract does not yet describe every request or response body.
 
 ## Validate
 

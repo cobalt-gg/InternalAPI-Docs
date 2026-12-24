@@ -3,9 +3,9 @@
   "theme": "mint",
   "name": "Cobalt Backend",
   "colors": {
-    "primary": "#496bff",
-    "light": "#7c96ff",
-    "dark": "#3452d6"
+    "primary": "#3b4275",
+    "light": "#a2ade8",
+    "dark": "#3b4275"
   },
   "navigation": {
     "tabs": [
@@ -27,8 +27,21 @@
             "pages": [
               "operations/runbook",
               "reference/configuration",
-              "reference/schema",
-              "api-overview"
+              "reference/schema"
+            ]
+          },
+          {
+            "group": "API guides",
+            "pages": [
+              "api-overview",
+              "reference/auth-api",
+              "reference/auth-flows-api",
+              "reference/social-api",
+              "reference/sessions-api",
+              "reference/games-and-data-api",
+              "reference/catalog-api",
+              "reference/admin-api",
+              "reference/admin-operations-api"
             ]
           }
         ]
@@ -38,5 +51,13 @@
         "openapi": "openapi.yaml"
       }
     ]
+  },
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "favicon": "/favicon.svg",
+  "fonts": {
+    "family": "Montserrat"
   }
 }

@@ -3,9 +3,20 @@ title: "API contract"
 description: "How to use and maintain the generated backend API reference."
 ---
 
-The API reference is generated from a snapshot of the backend's `api/openapi.yaml`, itself generated from the router and `api/overlays.yaml`. It lists methods, paths, authentication policy and errors. The backend's OpenAPI drift test checks it against the router.
+The API reference is generated from a snapshot of the backend's `api/openapi.yaml`, itself generated from the router and `api/overlays.yaml`. It lists methods, paths, authentication policy and generic errors. The backend's OpenAPI drift test checks route coverage against the router.
 
-The contract is incomplete for request and response bodies: only operations covered by overlays have detailed typed schemas. An empty or generic body in the reference does not mean the endpoint accepts or returns no data. Consult the backend integration guide and handler tests until the missing schemas are added. The reference is a snapshot and does not update itself when the backend changes.
+The contract is incomplete for request and response bodies. Some operations have detailed schemas from backend overlays or documentation-side review; others retain generic placeholders. An empty or generic body in the reference does not mean the endpoint accepts or returns no data. On operations without a reviewed success response, the generated `200 Success` is a placeholder and may not be the actual success status. The guides identify handler-verified outcomes. Consult the backend integration guide and handler tests until the missing schemas are added. The reference is a snapshot and does not update itself when the backend changes.
+
+## Making requests
+
+Set `BASE_URL` to the API origin for your environment. User operations require the access token returned as `idToken` during sign-in. Use a user token for versioned staff routes too; staff permissions are checked server-side.
+
+```bash
+curl -i "$BASE_URL/auth/profile" \
+  -H "Authorization: Bearer $ACCESS_TOKEN"
+```
+
+`-i` includes response headers such as `X-Request-ID`. Most JSON requests need `Content-Type: application/json`; binary endpoints such as save uploads use their documented media type instead. Replace example IDs, tokens, and domains with values from your own environment.
 
 ## Errors and compatibility
 
@@ -15,4 +26,15 @@ The old public `/v1/*` API, `/plugins/*`, Firebase and TessalDB integrations wer
 
 ## Keeping this site current
 
-After backend changes, regenerate and test the backend contract using `go test ./internal/app -run OpenAPI -update`, review the resulting diff, copy `api/openapi.yaml` into this repository, and update the affected guides and snapshot commit. Run the backend tests and the Mintlify checks listed in this repository's README. Never copy environment files or credentials.
+After backend changes, regenerate and test the backend contract using `go test ./internal/app -run OpenAPI -update`, review the resulting diff, compare `api/openapi.yaml` with this repository's enriched `openapi.yaml`, preserve and review the documentation-side schemas and examples, and update the affected guides and snapshot commit. A blind copy would erase those additions. Run the backend tests and the Mintlify checks listed in this repository's README. Never copy environment files or credentials.
+
+## Detailed guides
+
+- [Authentication and accounts](/reference/auth-api)
+- [Browser sign-in and account linking](/reference/auth-flows-api)
+- [Friends, presence, and chat](/reference/social-api)
+- [Squads and game sessions](/reference/sessions-api)
+- [Games, playtime, and cloud saves](/reference/games-and-data-api)
+- [Catalog, discovery, and knowledge](/reference/catalog-api)
+- [Administration and releases](/reference/admin-api)
+- [Staff operations](/reference/admin-operations-api)

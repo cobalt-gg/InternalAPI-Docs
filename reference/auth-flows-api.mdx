@@ -1,0 +1,89 @@
+﻿---
+title: Browser and account authentication flows
+description: OAuth, passkeys, handoffs, approvals, and linked accounts.
+---
+
+This reference describes the routes registered by CobaltBackend. JSON bodies and responses use the field names shown. **User** routes require a signed-in bearer token; **public** routes do not. Admin invite routes also exist under `/api/v1/admin/invites` with permission checks and auditing. Deployment configuration and the identity provider affect availability and upstream errors; the status codes below are observed handler outcomes, not an exhaustive error list. Authentication, rate limiting, malformed JSON and server failures may add errors.
+
+## Browser handoffs
+
+The client retains a verifier and sends its unpadded base64url SHA-256 digest as `challenge` (43–128 characters). `returnTo`, when supplied, must exactly equal the configured deep link or portal URL; omission selects the deep link. Pending handoffs expire after 10 minutes. A successful `ready` result carries a one-time `code` and expires after two minutes. The callback contains `state`, `result`, and, for `ready` or `link`, `code`. Keep the verifier and code secret.
+
+| Endpoint | Access | Input | Response / behavior |
+| --- | --- | --- | --- |
+| `GET /auth/policy` | Public | None | 200 configuration including `providers`, `passkeys`, `qrSignIn`, `steamSignIn`, `twitch`, and `portalUrl`. |
+| `POST /auth/oauth/start` | Public | `provider`, `challenge`, optional `returnTo` | 200 `{authorizationUrl, state}`. Unsupported provider, challenge or return target: 400. Providers come from policy. |
+| `GET /auth/oauth/callback` | Public | Query `state`, provider `code` or `error` | 302 to return target with `result=ready`, `link`, `cancelled`, or `failed`. Invalid, expired or consumed state: 400. A `link` fork is offered for eligible portal returns. |
+| `POST /auth/oauth/pending` | Public | `state`, `code`, `codeVerifier` | 200 `{provider, username, email, displayName, tag}` describing the pending link. Invalid or expired proof: 400. |
+| `POST /auth/oauth/complete` | Public | Same proof plus `mode`: `create` with `displayName`, `username`, `password`; or `attach` with `email`, `password` | 200 session response. Invalid mode, proof or input: 400; provider and account errors can also occur. Successful completion consumes the fork. |
+| `POST /auth/launcher/start` | Public | `challenge` | 200 `{authorizationUrl, state}` pointing to the portal; unavailable if portal/deep link is not configured. |
+| `POST /auth/launcher/approve` | User | `state`, `action` | 200 `{redirectUrl}`. `approve` yields `ready` or `failed`; any other action yields `cancelled`. State is consumed. |
+| `POST /auth/handoff/claim` | Public | `state`, `code`, `codeVerifier` | 200 session response; 400 for invalid, expired, used or unverified handoff; 403 for a banned account. A failed proof consumes the ready handoff. |
+
+A session response contains `uid`, `email`, `idToken`, `refreshToken`, `expiresIn` and `profile`. Treat tokens as credentials. Example claim:
+
+```json
+{"state":"<state>","code":"<one-time-code>","codeVerifier":"<original-verifier>"}
+```
+
+### Passkeys
+
+| Endpoint | Access | Input | Response / behavior |
+| --- | --- | --- | --- |
+| `POST /auth/passkey/start` | Optional user | `challenge`, optional `returnTo`, optional `intent` | 200 `{authorizationUrl, state}`. `intent=enroll` requires a user (401 otherwise); other values select sign-in. 501 when passkeys are disabled; invalid challenge/target: 400. |
+| `GET /auth/passkey/bridge` | Public | Query `state` | 200 browser ceremony page; invalid/expired state: 400. |
+| `POST /auth/passkey/options` | Public | `state` | 200 identity provider's registration or authentication options. The precise options schema is provider-defined. |
+| `POST /auth/passkey/verify` | Public | `state`, `challengeId`, `credential`, or `state` and `cancelled: true` | 200 `{redirectUrl}` with `result=ready` for sign-in, `enrolled` for enrollment, or `cancelled`. Sign-in uses the handoff claim above; enrollment does not issue a session. Verification consumes the state. |
+
+## Mobile approvals and QR sign-in
+
+A password sign-in can return 202 `{approvalRequired:true, approvalId, claimToken, expiresAt, device}` when a phone is enrolled and the caller is not trusted. The requesting device retains the claim token. Approvals expire after five minutes.
+
+| Endpoint | Access | Input | Response / behavior |
+| --- | --- | --- | --- |
+| `POST /auth/mobile-devices` | User | `platform` (`ios` or `android`), optional `name`, `deviceId`, `secret` | 200 `{id, secret, twoStepEnabled:true}`. Matching existing credentials refresh the device; otherwise a new one is registered. Invalid platform: 400. |
+| `GET /auth/login-approvals/pending` | User | None | 200 `{approvals:[...]}`; entries contain `id`, `kind`, `device`, `ip`, `createdAt`, `expiresAt`. |
+| `POST /auth/login-approvals/{id}/decision` | User | `action` (`approve` or `deny`); `scanToken` for QR | 200 `{status:"approved"}` or `{status:"denied"}`. Invalid input: 400; invalid QR proof: 403; missing/expired/already answered: 404; concurrent decision: 409. |
+| `POST /auth/login-approvals/{id}/claim` | Public | `claimToken` | 202 `{status:"pending"}`; 200 session response after approval; 403 if denied, 404 for invalid claim, 410 if expired, 409 if already used. |
+| `POST /auth/qr/start` | Public | Optional `device` | 200 `{approvalId, claimToken, expiresAt, qrPayload, qrImage}`. `qrImage` is a PNG data URL; the payload carries an ID and scan secret. Unavailable if administrative identity sessions are not configured. |
+| `POST /auth/qr/{id}/inspect` | User | `scanToken` from the QR payload's `secret` | 200 `{id, kind, device, ip, createdAt, expiresAt}` and binds the QR to the scanning account. 404 if invalid/expired/used; 409 if bound to another account. Decide with the same scan token, then claim on the waiting device. |
+
+## Account invitations
+
+Invites expire after 14 days. Checking a known token reports its status even if it is no longer pending; accepting or claiming requires a pending invite. Resending replaces the token and invalidates the old link.
+
+| Endpoint | Access | Input | Response / behavior |
+| --- | --- | --- | --- |
+| `GET /admin/invites` | Admin | Optional pagination `limit` (default 100, maximum 500) | 200 `{invites, emailConfigured}`. Invite entries include `id`, `email`, `invitedBy`, timestamps, `acceptedUid`, `status`, and `invitedByName`. |
+| `POST /admin/invites` | Admin | `email` | 201 `{invite, link, emailed}`; 400 invalid email; 409 if the address already accepted. An existing open invite is reissued. |
+| `POST /admin/invites/{id}/resend` | Admin | ID in path | 200 `{invite, link, emailed}`; 404 missing; 409 accepted or revoked. |
+| `DELETE /admin/invites/{id}` | Admin | ID in path | 200 `{ok:true}`; 404 if no open invite. |
+| `POST /invites/check` | Public | `token` | 200 `{email, status, expiresAt}` with status `pending`, `accepted`, `revoked`, or `expired`; 404 unknown token. |
+| `POST /invites/accept` | Public | `token`, `displayName`, `username`, `password` | 200 session response after creating an account and approving its waitlist entry; 400 invalid details, 404 unknown token, 410 non-pending invite, 409 if concurrently used. |
+| `POST /invites/claim` | User | `token` | 200 `{accepted:true}` for an existing account whose email matches; 403 mismatch, 404 unknown token, 410 non-pending invite, 409 if concurrently used. |
+
+## Linked providers
+
+Steam sign-in uses OpenID and requires a Steam identity already connected to a Cobalt profile. Provider connection callbacks return to the configured target with `state` and `result`; they do not themselves return a Cobalt session.
+
+| Endpoint | Access | Input | Response / behavior |
+| --- | --- | --- | --- |
+| `POST /auth/steam/start` | Public | `challenge`, optional `returnTo` | 200 `{authorizationUrl,state}`; 501 if Steam sign-in is unavailable. |
+| `GET /auth/steam/callback` | Public | OpenID response and `state` | 302 with `ready` or `failed`; claim a ready handoff as above. |
+| `POST /auth/steam/connect/start` | User | Optional `returnTo` | 200 `{authorizationUrl,state}`; unavailable when Steam connections are disabled. |
+| `GET /auth/steam/connect/callback` | Public | OpenID response and `state` | 302 with `connected` or `failed`. |
+| `DELETE /auth/steam/connect` | User | None | 200 `{ok:true}`. |
+| `POST /auth/twitch/connect/start` | User | Optional `returnTo`; body may be omitted | 200 `{authorizationUrl,state}`; unavailable if Twitch is not configured. |
+| `GET /auth/twitch/connect/callback` | Public | OAuth `state` and `code` or `error` | 302 with `service=twitch` and result `connected`, `cancelled`, `taken`, or `failed`. |
+| `DELETE /auth/twitch/connect` | User | None | 200 `{ok:true}`; removes the stored grant and attempts revocation. |
+| `GET /auth/twitch/connection` | User | None | 200 with `available`, `connected`, `streaming`, `scopes`, `missingScopes`; connected channels also include `id`, `login`, `displayName`, `avatarUrl`. |
+| `POST /auth/twitch/token` | User | None | 200 `{accessToken, expiresIn, clientId, scopes, missingScopes, twitch}` to eligible Cobalt apps; 403 for delegated tokens, 404 if not connected. Token and refresh errors depend on Twitch. |
+| `POST /social/discord/oauth` or `/social/discord/link` | User | `code`, optional `redirectUri` | 200 profile with `discordVerified:true`; 400 missing code, 409 identity already linked; upstream/configuration errors possible. Default redirect URI is `http://127.0.0.1:42070/discord-auth`. |
+| `DELETE /social/discord/unlink` | User | None | 200 success. |
+| `POST /social/itch/link` | User | `accessToken` | 200 profile; 400 missing/invalid input, 401 rejected token, 409 identity already linked; upstream errors possible. The token is used to identify the profile, then discarded. |
+| `DELETE /social/itch/unlink` | User | None | 200 success. |
+
+Provider payloads, complete profile schemas, upstream error mappings and all deployment-specific availability cannot be inferred from these handlers alone. Consult the running policy and identity provider contract when integrating.
+
+Source: CobaltBackend `internal/app/routes.go`, `internal/accounts/handoff.go`, `linking.go`, `approvals.go`, `invites.go`, `steam.go`, `twitch.go`, and `internal/social/connect.go`; corresponding browser, approval and invite tests.
+
